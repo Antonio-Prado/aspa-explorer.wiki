@@ -23,6 +23,7 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 - Check the routes that the RIPE RIS collectors see for a prefix or an AS: how many are valid, unknown or invalid, and the paths with a valley.
 - Overview tiles (with the coverage of the ASes seen in BGP) and charts, among them the adoption of ASPA over time, with download of the daily data.
 - Recent changes, an Atom feed of them and the history of one AS.
+- ASPA quality: checks that point at likely mistakes in the ASPAs (contradictions, private AS numbers, mutual providers, providers no collector sees, expiring objects), and the neighbours of an origin compared with its ASPA.
 - A filterable table of all ASPAs.
 - English interface and guide, light and dark themes, keyboard operable.
 - A static page: no build step, no dependencies, no cookies.
@@ -32,6 +33,8 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 ![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ce24124bd1d980f2ae2bdeff1d849086/pathcheck-dark.jpg)
 
 ![The routes seen in BGP for AS8283, checked against the ASPAs](uploads/ec9e474211dad2dc5d5508cabebef31c/routes-dark.jpg)
+
+![The ASPA quality section: errors, warnings and notes](uploads/a6365a308d04b5f233f911e2f1f68bde/quality-dark.jpg)
 
 ## Project links
 
