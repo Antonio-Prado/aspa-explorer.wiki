@@ -9,4 +9,4 @@
 
 - [Live site](https://aspa.ping6.it/)
 - [In-app guide](https://aspa.ping6.it/guide.html)
-- [Releases](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/releases)
+- <a href="https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/releases" target="_blank" rel="noopener">Releases</a>
