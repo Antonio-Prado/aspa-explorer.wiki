@@ -38,4 +38,4 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 &nbsp;&nbsp;&nbsp;
 [![Routinator, by NLnet Labs](uploads/5a4838cc4617f55fa728cd3dd1c72bd5/routinator-avatar.png){height=40}](https://nlnetlabs.nl/projects/routinator/)
 &nbsp;&nbsp;&nbsp;
-![vi](uploads/ce7507040df04d85e491daf229a9c5c2/vi-logo.svg){height=32}
+[![vi, the text editor](uploads/ce7507040df04d85e491daf229a9c5c2/vi-logo.svg){height=32}](https://en.wikipedia.org/wiki/Vi_%28text_editor%29)
