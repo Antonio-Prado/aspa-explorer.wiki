@@ -43,7 +43,7 @@ The two data endpoints are cached for 2 minutes. The cache key is built on the r
 
 ## Checks
 
-`make check` runs the same four checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`), the nginx configuration test (with a throwaway certificate, on unprivileged ports) and the version consistency check.
+`make check` runs the same checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`), the nginx configuration test (with a throwaway certificate, on unprivileged ports), the version consistency check, a security lint of the browser code (ESLint rules that forbid `innerHTML`, `eval` and similar) and the unit tests of the ASPA path verification (`make test`). The pipeline also scans the whole git history for secrets with gitleaks (`make secrets`).
 
 ## Scheduled jobs
 
@@ -51,7 +51,7 @@ Two jobs run only from pipeline schedules, on the runner of the host that serves
 
 | Job | When | What it does |
 |---|---|---|
-| `host-package-audit` (`SCHEDULE=audit`) | weekly, Monday 06:00 | Runs `pkg audit` on the host, base system included. It fails, and GitLab sends the pipeline-failure email, when an installed package has a known vulnerability. |
+| `host-package-audit` (`SCHEDULE=audit`) | weekly, Monday 06:00 | Runs `pkg audit` on the host, base system included. It fails, and GitLab sends the pipeline-failure email, when an installed package has a known vulnerability for which the repository already offers a fix; vulnerabilities without a fix yet only produce a warning. |
 | `aspa-snapshot` (`SCHEDULE=snapshot`) | daily, 06:30 | Logs the number of ASPAs, provider ASes and the split per RIR as a run of the project's model experiment (*Analyze > Model experiments*), so the adoption of ASPA can be charted over time. |
 
 **Host setup for the audit.** `pkg audit` reads a vulnerability database that must be refreshed by root. `deploy/freebsd/pkg-audit-refresh` does it daily (cron file `deploy/freebsd/pkg-audit-refresh.cron`) and records the time of the last successful check; the job complains when that check is older than four days. Job logs are visible to project members only, because they list the packages installed on the host.
