@@ -24,7 +24,7 @@ The result has a header with the AS number and two outside links, *bgp.tools* an
 **Named as a provider**
 : Every ASPA, from any customer, that lists this AS as a provider, with the number of such ASPAs. The list is empty for ASes that nobody names as a provider.
 
-Below the two columns, **History** lists every change of the AS's own ASPA since 12 October 2023 and the day an ASPA first named it as a provider.
+Below the two columns, **History** lists every change of the AS's own ASPA since 12 October 2023 and the day an ASPA first named it as a provider, and **Quality** the findings of the quality checks about the AS's own ASPA.
 
 Long lists are cut after a few dozen chips; use **+N more** to expand them. Click any chip to jump to that AS.
 
@@ -103,6 +103,25 @@ The result is a count of valid, unknown and invalid routes and a table of the di
 
 The changes since 12 October 2023 were reconstructed from the daily output of the RIPE NCC RPKI repository archive; since 16 October 2026 they come from the validator behind the page, which can show a brief disappearance when a repository was unreachable. An ASPA that already existed on 12 October 2023 is shown as new on that day.
 
+## ASPA quality
+
+![The ASPA quality section: errors, warnings and notes](uploads/a6365a308d04b5f233f911e2f1f68bde/quality-dark.jpg)
+
+The **ASPA quality** section runs checks on every ASPA listed on the page and shows how many ASPAs have an **error** (something that cannot be right), a **warning** (very likely worth fixing) or a **note** (worth a look). Each group opens into the list of ASPAs, with a short explanation of why it matters.
+
+| Check | Level | Meaning |
+|---|---|---|
+| AS0 together with other providers | error | `AS0` means *no provider*; listed next to real providers the ASPA contradicts itself. |
+| An AS listed as its own provider, or a private or reserved provider AS number | error | The entry has no meaning: no real path goes through such an AS. |
+| Two ASes that list each other as provider | warning | A customer-to-provider link has a direction. When both list each other (siblings may do it on purpose) a path can climb and descend over that link, which weakens the detection of route leaks. |
+| A provider not seen in BGP | warning | The RIPE RIS collectors see no route through that AS: a typo, a retired AS, or an AS that announces nothing. |
+| An ASPA that expires within 30 days | warning | When the signed object expires the ASPA disappears and the AS's routes go back to *unknown*. |
+| A customer not seen in BGP, or a provider set of 30 or more ASes | note | An AS the collectors do not see may announce only where they do not look; with a very large provider set almost any path through the AS is accepted. |
+
+The checks that need to know which ASes appear in BGP use a list refreshed every day (`visibility.json`, from the RIPEstat call *ris-asns*) and are left out when it cannot be loaded. A finding is a reason to look, not a verdict: a mutual pair may be intentional, and an AS can be absent from the collectors for good reasons.
+
+In **Check the routes seen in BGP**, a table of the **neighbours** of the origin lists the AS right before the origin in each path, how many routes go through it, whether the origin's ASPA lists it, and how many of those routes are valid, unknown or invalid; it also shows the providers that are listed but not seen. A neighbour that is a peer or a customer is not meant to be in an ASPA, so *not listed* is a gap only for a neighbour that is a provider; the invalid routes through not-listed neighbours are the ones to look at first.
+
 ## Links and keyboard use
 
 Each lookup has its own address: `https://aspa.ping6.it/#AS680` opens the page already showing AS680, so you can bookmark or share a result. The same works for any AS number. An AS-path check has its own address too, such as `https://aspa.ping6.it/#path=3356+680&from=up` (`from=up` for a route received from a customer or a peer, `from=down` for one received from a provider).
@@ -118,7 +137,7 @@ The data comes from [Routinator](https://github.com/NLnetLabs/routinator), the R
 
 The validator refreshes about every 10 minutes and the web server keeps its answer for 2 minutes, so a new ASPA can take a little while to show up. The *last validation* time in the header tells you how fresh the data is.
 
-The chart of ASPAs over time and the changes read three more files, `history.json`, `events.json` and `changes.atom`, from the `history` branch of the [public project](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/tree/history), where a daily job adds one row and the day's changes. The routes seen in BGP come from RIPEstat when you ask for them.
+The chart of ASPAs over time, the changes and the quality checks read four more files, `history.json`, `events.json`, `changes.atom` and `visibility.json`, from the `history` branch of the [public project](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/tree/history), where a daily job adds one row and the day's changes. The routes seen in BGP come from RIPEstat when you ask for them.
 
 ## Reading the results
 
