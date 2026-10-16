@@ -16,7 +16,7 @@ ASPA Explorer is built to be usable by everyone, including people who use a keyb
 
 ## Known limitations
 
-- Tables and chips can be long: a large provider set or the 100-row table pages are tiring to read with a screen reader. Use the lookup or the AS filter to narrow them down.
+- Tables and chips can be long: a large provider set or the long table are tiring to read with a screen reader. Use the lookup or the AS filter to narrow them down.
 - The outside links (bgp.tools, RIPEstat) and the validator's raw JSON are not under this project's control.
 
 ## Found a barrier?
