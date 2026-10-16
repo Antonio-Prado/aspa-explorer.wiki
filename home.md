@@ -27,8 +27,8 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 
 ## Project links
 
-- Repository: see the project home page (README, [changelog](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/CHANGELOG.md), [contributing](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/CONTRIBUTING.md), [security policy](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/SECURITY.md))
-- Releases: <https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/releases>
+- Repository: see the project home page (README, <a href="https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>, <a href="https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">contributing</a>, <a href="https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/SECURITY.md" target="_blank" rel="noopener">security policy</a>)
+- Releases: <a href="https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/releases" target="_blank" rel="noopener">https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/releases</a>
 - License: MIT
 
 [![DEI, Department of Information Engineering, University of Padova](uploads/2640d338465210ce5d9c45a4f8832dbb/dei-logo.png){height=40}](https://www.dei.unipd.it)
