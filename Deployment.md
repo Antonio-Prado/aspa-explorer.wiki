@@ -30,9 +30,17 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
 | `/` | serves the static files |
 | `/data/aspas.json` | proxies Routinator's `/jsonext?exclude=routeOrigins,routerKeys` |
 | `/data/status.json` | proxies Routinator's `/api/v1/status` |
-| `/client-ip` | returns the visitor's address as JSON, for the footer |
+| `/client-ip` | returns the visitor's address as JSON, for the footer (behind a proxy, see [below](#behind-a-reverse-proxy-or-a-cdn)) |
 
 The two data endpoints are cached for 2 minutes. The cache key is built on the rewritten URI, so parameters added by a client cannot bypass the cache. TLS to Routinator is verified. Security headers (Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`) come from `security-headers.conf`.
+
+## Behind a reverse proxy or a CDN
+
+If the site, or the validator, sits behind a reverse proxy or a CDN, three things need attention:
+
+- **Reaching the validator.** If the validator's public name goes through a proxy that does not forward the validator's API port, point `proxy_pass` in `rpki-proxy.conf` at a name that resolves straight to the validator, and keep `proxy_ssl_name` set to the name on its TLS certificate, so that verification still succeeds.
+- **Visitor addresses.** Behind a proxy, nginx sees the proxy's address, so `/client-ip` and the access log would show it instead of the visitor's. Enable the `realip` module: list the proxy's address ranges with `set_real_ip_from`, and set `real_ip_header` to the header the proxy uses to pass the visitor's address. Trust the header only from those ranges.
+- **Direct access.** Accept web traffic on the origin only from the proxy's ranges (in the firewall, or with mutual TLS), otherwise the proxy can be bypassed by connecting to the origin directly. Proxy ranges change from time to time, so refresh them automatically.
 
 ## Releasing
 
