@@ -10,7 +10,7 @@ ASPA Explorer is built to be usable by everyone, including people who use a keyb
 - **Structure.** Pages use landmarks (header, main, footer) and a single heading hierarchy. The table has a caption and column headers, and every form field has a label.
 - **Charts.** Each bar or column can take keyboard focus, carries its label and value as text, and shows its tooltip on focus as well as on hover. The exact numbers are also in the table and in the lookup results, so no information depends on seeing the chart.
 - **Colour.** Text and controls meet the WCAG AA contrast ratio in the light and the dark theme, which follow the system setting. Colour is never the only way something is shown.
-- **Screen readers.** Lookup results are announced when they appear. Decorative images are hidden from assistive technology and meaningful ones have a text alternative.
+- **Screen readers.** Lookup and path-check results are announced when they appear. Decorative images are hidden from assistive technology and meaningful ones have a text alternative.
 - **Zoom and small screens.** The layout reflows without horizontal scrolling down to a width of 320 pixels, which is what a desktop window shows at 400% zoom.
 - **Motion.** If the system asks for reduced motion, the page does not animate scrolling.
 
@@ -21,7 +21,7 @@ ASPA Explorer is built to be usable by everyone, including people who use a keyb
 
 ## Found a barrier?
 
-Please tell us: open an issue in the project repository, or write to antonio@prado.it saying which page, what you were trying to do, and which browser and assistive technology you use. Reports are read and answered.
+Please tell us: open an issue in the project repository, or write to antonio.prado@dei.unipd.it saying which page, what you were trying to do, and which browser and assistive technology you use. Reports are read and answered.
 
 ## For contributors
 
