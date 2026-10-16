@@ -63,7 +63,7 @@ The table lists every ASPA in order of customer AS number, with the customer, it
 
 Each lookup has its own address: `https://aspa.ping6.it/#AS680` opens the page already showing AS680, so you can bookmark or share a result. The same works for any AS number.
 
-Everything can be used from the keyboard: the lookup field, filters, chips, chart bars and the buttons are all reachable with <kbd>Tab</kbd>, and the tooltips follow the focus. The page follows your system's light or dark setting and adapts to narrow screens. See [Accessibility](accessibility) for details.
+Everything can be used from the keyboard: the lookup field, filters, chips, chart bars and the buttons are all reachable with <kbd>Tab</kbd>, and the tooltips follow the focus. The page follows your system's light or dark setting and adapts to narrow screens. See [Accessibility](Accessibility) for details.
 
 ## Where the data comes from
 
@@ -87,4 +87,4 @@ If the page shows *Could not load the ASPA data*, the validator is probably rest
 
 ## The footer
 
-The first row shows the **release** you are using, the **commit** it was built from (`sha@YYYYMMDDhhmmss`, Italian time), a link to the [accessibility](accessibility) statement and the address your request came from as the server sees it. The second row credits the Department of Information Engineering (DEI), University of Padova, FreeBSD and the editor the page was written in.
+The first row shows the **release** you are using, the **commit** it was built from (`sha@YYYYMMDDhhmmss`, Italian time), a link to the [accessibility](Accessibility) statement and the address your request came from as the server sees it. The second row credits the Department of Information Engineering (DEI), University of Padova, FreeBSD and the editor the page was written in.
