@@ -30,3 +30,16 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 - Repository: see the project home page (README, [changelog](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/CHANGELOG.md), [contributing](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/CONTRIBUTING.md), [security policy](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/SECURITY.md))
 - Releases: <https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/releases>
 - License: MIT
+
+## Credits
+
+Powered by [![DEI, Department of Information Engineering, University of Padova](uploads/2640d338465210ce5d9c45a4f8832dbb/dei-logo.png){height=40}](https://www.dei.unipd.it)
+&nbsp;&nbsp;&nbsp;
+Served by [![FreeBSD](uploads/8f2cf85bfb7edd843cc6ab880dae3ba2/freebsd-logo.png){height=40}](https://www.freebsd.org)
+&nbsp;&nbsp;&nbsp;
+![](uploads/ce7507040df04d85e491daf229a9c5c2/vi-logo.svg){height=32} Made with vi `:wq`
+
+- **Powered by DEI:** the Department of Information Engineering (DEI), University of Padova, hosts the page and the validator behind it.
+- **Served by FreeBSD:** the FreeBSD logo is a trademark of The FreeBSD Foundation.
+- **Made with vi:** the little `vi` icon is original (vi has no official logo); `:wq` saves and quits.
+- **Data:** [Routinator](https://github.com/NLnetLabs/routinator) by NLnet Labs.
