@@ -44,3 +44,16 @@ The two data endpoints are cached for 2 minutes. The cache key is built on the r
 ## Checks
 
 `make check` runs the same four checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`), the nginx configuration test (with a throwaway certificate, on unprivileged ports) and the version consistency check.
+
+## Scheduled jobs
+
+Two jobs run only from pipeline schedules, on the runner of the host that serves the page. Pipeline schedules set the variable `SCHEDULE`; the same jobs can be started by hand from *Build > Pipelines > Run pipeline* with that variable.
+
+| Job | When | What it does |
+|---|---|---|
+| `host-package-audit` (`SCHEDULE=audit`) | weekly, Monday 06:00 | Runs `pkg audit` on the host, base system included. It fails, and GitLab sends the pipeline-failure email, when an installed package has a known vulnerability. |
+| `aspa-snapshot` (`SCHEDULE=snapshot`) | daily, 06:30 | Logs the number of ASPAs, provider ASes and the split per RIR as a run of the project's model experiment (*Analyze > Model experiments*), so the adoption of ASPA can be charted over time. |
+
+**Host setup for the audit.** `pkg audit` reads a vulnerability database that must be refreshed by root. `deploy/freebsd/pkg-audit-refresh` does it daily (cron file `deploy/freebsd/pkg-audit-refresh.cron`) and records the time of the last successful check; the job complains when that check is older than four days. Job logs are visible to project members only, because they list the packages installed on the host.
+
+**Credentials.** The model experiments API does not accept the CI job token, so the snapshot job uses a project access token (scope `api`, role Developer, limited to this project) stored as the masked and protected CI variable `MLFLOW_TOKEN`. It expires after one year: create a new one and update the variable before then.
