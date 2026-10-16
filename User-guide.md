@@ -24,13 +24,15 @@ The result has a header with the AS number and two outside links, *bgp.tools* an
 **Named as a provider**
 : Every ASPA, from any customer, that lists this AS as a provider, with the number of such ASPAs. The list is empty for ASes that nobody names as a provider.
 
+Below the two columns, **History** lists every change of the AS's own ASPA since 12 October 2023 and the day an ASPA first named it as a provider.
+
 Long lists are cut after a few dozen chips; use **+N more** to expand them. Click any chip to jump to that AS.
 
 An `AS0 · no providers` chip is not a link. It is the way an AS declares that it has no upstream providers at all, as networks at the top of the hierarchy do.
 
 ## The overview
 
-### The four tiles
+### The five tiles
 
 | Tile | Meaning |
 |---|---|
@@ -38,12 +40,13 @@ An `AS0 · no providers` chip is not a link. It is the way an AS declares that i
 | **Provider ASes** | Distinct ASes that appear as a provider in at least one ASPA. `AS0` is not counted. |
 | **Median providers** | The middle value of the number of providers per ASPA, with the size of the largest provider set underneath. |
 | **No-provider ASPAs** | ASPAs whose only provider is `AS0`. |
+| **Coverage** | The share of the ASes seen by the RIPE RIS route collectors that have an ASPA, with the number of ASes underneath. |
 
 ### The charts
 
 | Chart | Meaning |
 |---|---|
-| **ASPAs over time** | How many ASPAs were valid on each day since 12 October 2023, stacked by RIR (AFRINIC has published none so far); the legend shows today's value for each RIR. Hover over the chart, or focus it and use the arrow keys (*Page Up*, *Page Down*, *Home* and *End* go further), to read a single day; *Show as a table* lists the last day of each month. Up to 15 October 2026 the days are computed from the daily output of the RIPE NCC RPKI repository archive, from then on a daily snapshot of the validator behind the page is added. A few days with a partial or missing archive are left out. |
+| **ASPAs over time** | How the ASPAs evolved day by day since 12 October 2023. *Show* chooses what is drawn: the ASPAs stacked by RIR (AFRINIC has published none so far), their total, the provider ASes, the median providers per ASPA, the no-provider ASPAs, or the *coverage* (the share of the ASes seen in BGP that have an ASPA; one sample a week before 16 October 2026). *Period* narrows the chart to the last 12 months or 90 days, and the logarithmic scale (single-line charts) makes a small start and a steep rise readable together. Hover over the chart, or focus it and use the arrow keys (*Page Up*, *Page Down*, *Home* and *End* go further), to read a single day; *Show as a table* lists the last day of each month and the daily data can be downloaded as CSV or JSON. Up to 15 October 2026 the days are computed from the daily output of the [RIPE NCC RPKI repository archive](https://ftp.ripe.net/rpki/), then a daily snapshot of the validator behind the page is added; a few days with a partial or missing archive are left out. |
 | **ASPAs by RIR** | How many ASPAs each trust anchor (AFRINIC, APNIC, ARIN, LACNIC, RIPE NCC) validates. Each ASPA is counted once, under the trust anchor of its first source object. The percentage in the tooltip is relative to all ASPAs. |
 | **Providers per ASPA** | How many providers each customer declares, from 1 to 9 and then *10+*. An ASPA with `AS0` counts as one provider. |
 | **Most-named providers** | The ten ASes that appear in the most ASPAs as a provider. Select a bar to look that AS up. |
@@ -57,7 +60,7 @@ The table lists every ASPA in order of customer AS number, with the customer, it
 - **Filter by AS number** shows the ASPAs where that AS is the customer *or* one of the providers. It needs a complete AS number; partial numbers or text are not searched, and the counter tells you so.
 - **All RIRs** restricts the table to one trust anchor. It combines with the AS filter.
 - The counter shows how many ASPAs match.
-- The table shows 100 rows at a time. Use **Show N more** under it to load the next batch. Provider sets longer than eight entries can be expanded with **+N more**.
+- The table shows 20 rows at a time. Use **Show N more** under it to load the next batch. Provider sets longer than eight entries can be expanded with **+N more**.
 - Every AS in the table is a link to its lookup.
 
 ## Checking an AS path
@@ -84,6 +87,22 @@ For each pair of adjacent ASes the table shows whether the customer's ASPA lists
 
 Limits: repeated ASes (prepending) are removed before checking; paths with an AS_SET are not accepted (the procedure treats them as Invalid); the neighbour check and route-origin validation are not part of this tool; and the result reflects the validated ASPA snapshot shown on the page, not your own router's view. The procedure follows the IETF draft [BGP AS_PATH Verification Based on ASPA Objects](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/), which is still work in progress. A result can be shared with a link such as `https://aspa.ping6.it/#path=3356+680&from=up`.
 
+## Checking the routes seen in BGP
+
+![The routes seen in BGP for AS8283, checked against the ASPAs](uploads/ec9e474211dad2dc5d5508cabebef31c/routes-dark.jpg)
+
+The **Check the routes seen in BGP** box takes a prefix (`193.0.0.0/21`) or an AS number (`AS3333`), fetches the routes that the [RIPE RIS](https://ris.ripe.net/) route collectors see right now and applies the ASPA verification to every distinct AS path. For an AS the routes are the ones it originates.
+
+The result is a count of valid, unknown and invalid routes and a table of the distinct paths, invalid first, with the reason (the valley, or the ASes that publish no ASPA) and a link to the hop-by-hop check of that path. The **downstream** procedure is used, because most of the networks that feed a route collector send it their full table, as a provider does to a customer, and that includes routes they learned from their own providers (the upstream procedure would wrongly call those leaks). A path is invalid when it contains a valley: the climb from the origin and the descent from the neighbour do not meet. Paths with an AS_SET are left out. An AS that originates thousands of prefixes can have an answer too large to load: check one of its prefixes instead.
+
+**Privacy.** Unlike the AS path check, this box does send what you type, the prefix or the AS number, to [RIPEstat](https://stat.ripe.net/) in your browser, and receives the routes from there; the page's own server does not see it. The address `https://aspa.ping6.it/#routes=AS3333` opens the page with that check.
+
+## Recent changes and the history of an AS
+
+**Recent changes** lists, for each of the last 14 days, the ASPAs that appeared (*new*), changed their providers (the providers added are marked `+`, the ones dropped `-`) or disappeared. The same list is available as an [Atom feed](https://aspa.ping6.it/changes.atom). The *History* block of a lookup shows every change of the AS's own ASPA and the day an ASPA first named it as a provider.
+
+The changes since 12 October 2023 were reconstructed from the daily output of the RIPE NCC RPKI repository archive; since 16 October 2026 they come from the validator behind the page, which can show a brief disappearance when a repository was unreachable. An ASPA that already existed on 12 October 2023 is shown as new on that day.
+
 ## Links and keyboard use
 
 Each lookup has its own address: `https://aspa.ping6.it/#AS680` opens the page already showing AS680, so you can bookmark or share a result. The same works for any AS number. An AS-path check has its own address too, such as `https://aspa.ping6.it/#path=3356+680&from=up` (`from=up` for a route received from a customer or a peer, `from=down` for one received from a provider).
@@ -92,12 +111,14 @@ Everything can be used from the keyboard: the lookup field, filters, chips, char
 
 ## Where the data comes from
 
-The data comes from [Routinator](https://github.com/NLnetLabs/routinator), the RPKI validator run at [rpki.ping6.it](https://rpki.ping6.it/). It validates the RPKI repositories of all five RIRs and the page reads two of its outputs:
+The data comes from [Routinator](https://github.com/NLnetLabs/routinator), the RPKI validator run at [rpki.ping6.it](https://rpki.ping6.it/). It validates the RPKI repositories of all five RIRs and the page reads two of its outputs (and a few more files, see below):
 
 - the list of valid ASPAs ([jsonext](https://rpki.ping6.it/jsonext?exclude=routeOrigins,routerKeys), route origins and router keys left out), and
 - the validator status, which supplies the last validation time and the Routinator version.
 
 The validator refreshes about every 10 minutes and the web server keeps its answer for 2 minutes, so a new ASPA can take a little while to show up. The *last validation* time in the header tells you how fresh the data is.
+
+The chart of ASPAs over time and the changes read three more files, `history.json`, `events.json` and `changes.atom`, from the `history` branch of the [public project](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/tree/history), where a daily job adds one row and the day's changes. The routes seen in BGP come from RIPEstat when you ask for them.
 
 ## Reading the results
 
