@@ -30,6 +30,7 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
 | `/` | serves the static files |
 | `/data/aspas.json` | proxies Routinator's `/jsonext?exclude=routeOrigins,routerKeys` |
 | `/data/status.json` | proxies Routinator's `/api/v1/status` |
+| `/changes.atom` | proxies the Atom feed of the changes from the `history` branch of the public project (GitLab sends it as text with headers of its own: nginx replaces them with `application/atom+xml`) and caches it for 10 minutes |
 | `/client-ip` | returns the visitor's address as JSON, for the footer (behind a proxy, see [below](#behind-a-reverse-proxy-or-a-cdn)) |
 
 The two data endpoints are cached for 2 minutes. The cache key is built on the rewritten URI, so parameters added by a client cannot bypass the cache. TLS to Routinator is verified. Security headers (Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`) come from `security-headers.conf`.
@@ -60,11 +61,15 @@ Two jobs run only from pipeline schedules, on the runner of the host that serves
 | Job | When | What it does |
 |---|---|---|
 | `host-package-audit` (`SCHEDULE=audit`) | weekly, Monday 06:00 | Runs `pkg audit` on the host, base system included. It fails, and GitLab sends the pipeline-failure email, when an installed package has a known vulnerability for which the repository already offers a fix; vulnerabilities without a fix yet only produce a warning. |
-| `aspa-snapshot` (`SCHEDULE=snapshot`) | daily, 06:30 | Logs the number of ASPAs, provider ASes and the split per RIR as a run of the project's model experiment (*Analyze > Model experiments*), so the adoption of ASPA can be charted over time. The same snapshot is appended to `history.json` on the protected `history` branch (one row per day), which the chart of ASPAs over time on the page reads through the public mirror; the job needs a token that can write to the repository, which `MLFLOW_TOKEN` does. |
+| `aspa-snapshot` (`SCHEDULE=snapshot`) | daily, 06:30 | Logs the number of ASPAs, provider ASes, the split per RIR and the coverage (the ASes seen by the RIPE RIS collectors that have an ASPA) as a run of the project's model experiment (*Analyze > Model experiments*), and in one commit on the protected `history` branch adds the day's row to `history.json`, the day's changes to `events.json` and rebuilds `changes.atom` (the Atom feed); the page reads them through the public mirror. The job needs a token that can write to the repository, which `MLFLOW_TOKEN` does. |
 
 **Host setup for the audit.** `pkg audit` reads a vulnerability database that must be refreshed by root. `deploy/freebsd/pkg-audit-refresh` does it daily (cron file `deploy/freebsd/pkg-audit-refresh.cron`) and records the time of the last successful check; the job complains when that check is older than four days. Job logs are visible to project members only, because they list the packages installed on the host.
 
 **Credentials.** The model experiments API does not accept the CI job token, so the snapshot job uses a project access token (scope `api`, role Developer, limited to this project) stored as the masked and protected CI variable `MLFLOW_TOKEN`. It expires after one year: create a new one and update the variable before then.
+
+## Rebuilding the history
+
+`history.json` and `events.json` were first filled from the RIPE NCC RPKI repository archive (`https://ftp.ripe.net/rpki/<ta>.tal/YYYY/MM/DD/output.json.xz`, validated ASPAs from 12 October 2023). `tools/backfill-history.py OUT_DIR` rebuilds the changes between consecutive days and the weekly coverage samples (Python 3.9+, standard library only, about 25 minutes); days with a missing or partial archive are listed in `--skip`. The `events.json` format and its helpers are described at the top of `site/history.js`.
 
 ## Repositories and publication
 
