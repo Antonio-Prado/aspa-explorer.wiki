@@ -19,6 +19,7 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 ## At a glance
 
 - Look up any AS: its own ASPA and every ASPA that names it as a provider.
+- Check an AS path against the ASPA verification procedure, hop by hop, with the reason for a Valid, Unknown or Invalid verdict.
 - Overview tiles and charts, and a filterable table of all ASPAs.
 - English interface and guide, light and dark themes, keyboard operable.
 - A static page: no build step, no dependencies, no cookies.
