@@ -4,7 +4,7 @@
 
 Browse the validated **ASPA** (Autonomous System Provider Authorization) objects of the RPKI in the browser, as seen by a [Routinator](https://github.com/NLnetLabs/routinator) validator.
 
-**Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html>
+**Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **Validator:** <https://rpki.ping6.it/>
 
 ![Looking up AS680](uploads/9d65993a8f4bf2f8f417540469ddf2b9/lookup-light.jpg)
 
