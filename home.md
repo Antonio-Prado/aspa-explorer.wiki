@@ -1,5 +1,4 @@
-![ASPA Explorer](uploads/d9d56a27b0e064c92cea1bca07fb3651/logo-light.svg#gitlab-light-mode-only){height=80}
-![ASPA Explorer](uploads/f11dcbbdb981482ffcf1ca3c78d90688/logo-dark.svg#gitlab-dark-mode-only){height=80}
+![ASPA Explorer](uploads/e607b72f77db416f7821d2b75f00f315/logo.svg){height=80}
 
 # ASPA Explorer
 
