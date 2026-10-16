@@ -31,17 +31,10 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 - Releases: <https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/releases>
 - License: MIT
 
-## Credits
-
-Powered by [![DEI, Department of Information Engineering, University of Padova](uploads/2640d338465210ce5d9c45a4f8832dbb/dei-logo.png){height=40}](https://www.dei.unipd.it)
+[![DEI, Department of Information Engineering, University of Padova](uploads/2640d338465210ce5d9c45a4f8832dbb/dei-logo.png){height=40}](https://www.dei.unipd.it)
 &nbsp;&nbsp;&nbsp;
-Served by [![FreeBSD](uploads/8f2cf85bfb7edd843cc6ab880dae3ba2/freebsd-logo.png){height=40}](https://www.freebsd.org)
+[![FreeBSD](uploads/8f2cf85bfb7edd843cc6ab880dae3ba2/freebsd-logo.png){height=40}](https://www.freebsd.org)
 &nbsp;&nbsp;&nbsp;
-Validated by [![Routinator, by NLnet Labs](uploads/80db8bbc67482afbeee7de4334c0cbb7/routinator-wordmark.svg){height=40}](https://nlnetlabs.nl/projects/routinator/)
+[![Routinator, by NLnet Labs](uploads/80db8bbc67482afbeee7de4334c0cbb7/routinator-wordmark.svg){height=40}](https://nlnetlabs.nl/projects/routinator/)
 &nbsp;&nbsp;&nbsp;
-![](uploads/ce7507040df04d85e491daf229a9c5c2/vi-logo.svg){height=32} Made with vi `:wq`
-
-- **Powered by DEI:** the Department of Information Engineering (DEI), University of Padova, hosts the page and the validator behind it.
-- **Served by FreeBSD:** the FreeBSD logo is a trademark of The FreeBSD Foundation.
-- **Made with vi:** the little `vi` icon is original (vi has no official logo); `:wq` saves and quits.
-- **Validated by Routinator:** the data comes from [Routinator](https://github.com/NLnetLabs/routinator), the RPKI validator by NLnet Labs; the logo is theirs.
+![vi](uploads/ce7507040df04d85e491daf229a9c5c2/vi-logo.svg){height=32}
