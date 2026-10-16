@@ -6,7 +6,7 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 
 **Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **Validator:** <https://rpki.ping6.it/>
 
-![Looking up AS680, with the AS path check below](uploads/1a3fa776ac54fa0d5ba95027927984ab/lookup-light.jpg)
+![Looking up AS680, with its history and the AS path check below](uploads/dd1361b424def725c7e357d0869e017d/lookup-light.jpg)
 
 ## In this wiki
 
@@ -20,13 +20,18 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 
 - Look up any AS: its own ASPA and every ASPA that names it as a provider.
 - Check an AS path against the ASPA verification procedure, hop by hop, with the reason for a Valid, Unknown or Invalid verdict.
-- Overview tiles and charts, and a filterable table of all ASPAs.
+- Check the routes that the RIPE RIS collectors see for a prefix or an AS: how many are valid, unknown or invalid, and the paths with a valley.
+- Overview tiles (with the coverage of the ASes seen in BGP) and charts, among them the adoption of ASPA over time, with download of the daily data.
+- Recent changes, an Atom feed of them and the history of one AS.
+- A filterable table of all ASPAs.
 - English interface and guide, light and dark themes, keyboard operable.
 - A static page: no build step, no dependencies, no cookies.
 
-![Overview in the dark theme](uploads/66fd5e6968e4b67323ece556747bfe71/overview-dark.jpg)
+![Overview in the dark theme](uploads/758c3d51537dd49872fbaf3bff1a27ee/overview-dark.jpg)
 
 ![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ce24124bd1d980f2ae2bdeff1d849086/pathcheck-dark.jpg)
+
+![The routes seen in BGP for AS8283, checked against the ASPAs](uploads/ec9e474211dad2dc5d5508cabebef31c/routes-dark.jpg)
 
 ## Project links
 
