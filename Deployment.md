@@ -15,7 +15,7 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
    - `deploy/nginx/aspa.conf` into nginx's `conf.d/`;
    - `deploy/nginx/rpki-proxy.conf` and `deploy/nginx/security-headers.conf` next to `nginx.conf`.
 
-   Adjust the listen IP (the example uses `192.0.2.10`), the server name, the certificate paths and the Routinator host in `rpki-proxy.conf`. The Content-Security-Policy in `security-headers.conf` allows `connect-src` to the GitLab host for the footer; change or remove it if your project lives elsewhere (and update `HOST` in `site/footer.js`).
+   Adjust the listen IP (the example uses `192.0.2.10`), the server name, the certificate paths and the Routinator host in `rpki-proxy.conf`. The Content-Security-Policy in `security-headers.conf` allows `connect-src` to the GitLab host for the footer, the history and the changes, and to `stat.ripe.net` for the routes seen in BGP; change or remove them if your project lives elsewhere (and update `HOST` in `site/footer.js` and the `DATA_HISTORY` and `DATA_EVENTS` addresses in `site/app.js`, which point to the `history` branch of the public project).
 3. **Write the build information** shown in the footer next to `index.html`:
 
    ```
