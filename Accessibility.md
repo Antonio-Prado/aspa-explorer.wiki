@@ -8,7 +8,7 @@ ASPA Explorer is built to be usable by everyone, including people who use a keyb
 
 - **Keyboard.** Every control can be reached and used with <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd>, <kbd>Enter</kbd> and <kbd>Space</kbd>. The focused element has a visible outline. A *Skip to main content* link appears first when you press <kbd>Tab</kbd>.
 - **Structure.** Pages use landmarks (header, main, footer) and a single heading hierarchy. The table has a caption and column headers, and every form field has a label.
-- **Charts.** Each bar or column can take keyboard focus, carries its label and value as text, and shows its tooltip on focus as well as on hover. The exact numbers are also in the table and in the lookup results, so no information depends on seeing the chart.
+- **Charts.** Each bar or column, and the chart of ASPAs over time, can take keyboard focus, carries its label and value as text, and shows its tooltip on focus as well as on hover. The exact numbers are also in the table and in the lookup results, so no information depends on seeing the chart.
 - **Colour.** Text and controls meet the WCAG AA contrast ratio in the light and the dark theme, which follow the system setting. Colour is never the only way something is shown.
 - **Screen readers.** Lookup and path-check results are announced when they appear. Decorative images are hidden from assistive technology and meaningful ones have a text alternative.
 - **Zoom and small screens.** The layout reflows without horizontal scrolling down to a width of 320 pixels, which is what a desktop window shows at 400% zoom.
