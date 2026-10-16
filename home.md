@@ -24,7 +24,7 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 - English interface and guide, light and dark themes, keyboard operable.
 - A static page: no build step, no dependencies, no cookies.
 
-![Overview in the dark theme](uploads/e9c2ff5de7f10b4e62eb1b2b23b5f73c/overview-dark.jpg)
+![Overview in the dark theme](uploads/66fd5e6968e4b67323ece556747bfe71/overview-dark.jpg)
 
 ![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ce24124bd1d980f2ae2bdeff1d849086/pathcheck-dark.jpg)
 
