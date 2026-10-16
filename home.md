@@ -6,7 +6,7 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 
 **Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **Validator:** <https://rpki.ping6.it/>
 
-![Looking up AS680](uploads/9d65993a8f4bf2f8f417540469ddf2b9/lookup-light.jpg)
+![Looking up AS680, with the AS path check below](uploads/1a3fa776ac54fa0d5ba95027927984ab/lookup-light.jpg)
 
 ## In this wiki
 
@@ -24,7 +24,7 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 - English interface and guide, light and dark themes, keyboard operable.
 - A static page: no build step, no dependencies, no cookies.
 
-![Overview in the dark theme](uploads/5b2aa9697baf47d01dbe68bf93a7a8b0/overview-dark.jpg)
+![Overview in the dark theme](uploads/e9c2ff5de7f10b4e62eb1b2b23b5f73c/overview-dark.jpg)
 
 ![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ce24124bd1d980f2ae2bdeff1d849086/pathcheck-dark.jpg)
 
