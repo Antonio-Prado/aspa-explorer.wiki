@@ -1,9 +1,9 @@
 **ASPA Explorer**
 
 - [Home](home)
-- [User guide](user-guide)
-- [Accessibility](accessibility)
-- [Deployment](deployment)
+- [User guide](User-guide)
+- [Accessibility](Accessibility)
+- [Deployment](Deployment)
 
 **Links**
 
