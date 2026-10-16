@@ -63,6 +63,8 @@ The table lists every ASPA in order of customer AS number, with the customer, it
 
 The **Check an AS path** box applies the ASPA verification procedure to a path and shows why it passes or fails. It runs in your browser, on the ASPA objects listed on the page: nothing you type is sent anywhere.
 
+![Checking the AS path 3356 1299 680: the verdict and the hop-by-hop table](uploads/ce24124bd1d980f2ae2bdeff1d849086/pathcheck-dark.jpg)
+
 Paste the path as your router shows it, with the **neighbour first and the origin last**, for example `3356 1299 680` (a leading `AS` is optional), and say where the route comes from:
 
 **A provider (downstream check)**
@@ -83,7 +85,7 @@ Limits: repeated ASes (prepending) are removed before checking; paths with an AS
 
 ## Links and keyboard use
 
-Each lookup has its own address: `https://aspa.ping6.it/#AS680` opens the page already showing AS680, so you can bookmark or share a result. The same works for any AS number.
+Each lookup has its own address: `https://aspa.ping6.it/#AS680` opens the page already showing AS680, so you can bookmark or share a result. The same works for any AS number. An AS-path check has its own address too, such as `https://aspa.ping6.it/#path=3356+680&from=up` (`from=up` for a route received from a customer or a peer, `from=down` for one received from a provider).
 
 Everything can be used from the keyboard: the lookup field, filters, chips, chart bars and the buttons are all reachable with <kbd>Tab</kbd>, and the tooltips follow the focus. The page follows your system's light or dark setting and adapts to narrow screens. See [Accessibility](Accessibility) for details.
 
