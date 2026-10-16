@@ -59,6 +59,28 @@ The table lists every ASPA in order of customer AS number, with the customer, it
 - The table shows 100 rows at a time. Use **Show N more** under it to load the next batch. Provider sets longer than eight entries can be expanded with **+N more**.
 - Every AS in the table is a link to its lookup.
 
+## Checking an AS path
+
+The **Check an AS path** box applies the ASPA verification procedure to a path and shows why it passes or fails. It runs in your browser, on the ASPA objects listed on the page: nothing you type is sent anywhere.
+
+Paste the path as your router shows it, with the **neighbour first and the origin last**, for example `3356 1299 680` (a leading `AS` is optional), and say where the route comes from:
+
+**A provider (downstream check)**
+: The route was received from a provider. A valid path climbs from the origin through customer-to-provider hops, may have one lateral hop at the top, and then descends. The verdict combines an *up-ramp* (counted from the origin) and a *down-ramp* (counted from the neighbour).
+
+**A customer or a peer (upstream check)**
+: The route was received from a customer or a peer. Every hop, from the origin to the neighbour, must be a customer-to-provider hop.
+
+For each pair of adjacent ASes the table shows whether the customer's ASPA lists the other AS as a provider: *lists* (✓), *does not list* (✗) or *has no ASPA* (?). An AS whose ASPA contains only `AS0` declares that it has no providers.
+
+| Verdict | Meaning |
+|---|---|
+| **Valid** | The attested hops are enough to show that the path has the expected shape. |
+| **Unknown** | No hop is attested as wrong, but some ASes publish no ASPA, so the path cannot be proven valid. |
+| **Invalid** | At least one hop is attested as not customer-to-provider where the procedure needs it to be: the path contains a valley, which is how a route leak or a forged path segment looks. |
+
+Limits: repeated ASes (prepending) are removed before checking; paths with an AS_SET are not accepted (the procedure treats them as Invalid); the neighbour check and route-origin validation are not part of this tool; and the result reflects the validated ASPA snapshot shown on the page, not your own router's view. The procedure follows the IETF draft [BGP AS_PATH Verification Based on ASPA Objects](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/), which is still work in progress. A result can be shared with a link such as `https://aspa.ping6.it/#path=3356+680&from=up`.
+
 ## Links and keyboard use
 
 Each lookup has its own address: `https://aspa.ping6.it/#AS680` opens the page already showing AS680, so you can bookmark or share a result. The same works for any AS number.
