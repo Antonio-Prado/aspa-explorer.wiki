@@ -57,3 +57,10 @@ Two jobs run only from pipeline schedules, on the runner of the host that serves
 **Host setup for the audit.** `pkg audit` reads a vulnerability database that must be refreshed by root. `deploy/freebsd/pkg-audit-refresh` does it daily (cron file `deploy/freebsd/pkg-audit-refresh.cron`) and records the time of the last successful check; the job complains when that check is older than four days. Job logs are visible to project members only, because they list the packages installed on the host.
 
 **Credentials.** The model experiments API does not accept the CI job token, so the snapshot job uses a project access token (scope `api`, role Developer, limited to this project) stored as the masked and protected CI variable `MLFLOW_TOKEN`. It expires after one year: create a new one and update the variable before then.
+
+## Repositories and publication
+
+- The **internal project** (`internet_routing_sec/aspa-explorer`, members only) holds the development, the CI, the pipeline schedules, the wiki and the releases.
+- The **public project** (`Antonio-Prado/aspa-explorer`) is a read-only mirror: a push mirror copies `main` and the tags on every push (work-in-progress branches stay private); issues, merge requests and CI are switched off there.
+- The mirror copies the repository only. The job `publish-release` creates the release in both projects when a `v*` tag is pushed (those tags are protected), and `mirror-wiki` copies this wiki to the public one every day at 06:50 (`SCHEDULE=wiki`).
+- Both jobs use `MIRROR_TOKEN`, a project access token of the public project (scopes `api` and `write_repository`, role Maintainer; masked and protected CI variable). The same token is stored in the push mirror's address. It expires after one year: create a new token and update both.
