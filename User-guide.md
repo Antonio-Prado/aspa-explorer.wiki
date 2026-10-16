@@ -39,10 +39,11 @@ An `AS0 · no providers` chip is not a link. It is the way an AS declares that i
 | **Median providers** | The middle value of the number of providers per ASPA, with the size of the largest provider set underneath. |
 | **No-provider ASPAs** | ASPAs whose only provider is `AS0`. |
 
-### The three charts
+### The charts
 
 | Chart | Meaning |
 |---|---|
+| **ASPAs over time** | How many ASPAs were valid on each day since 12 October 2023, stacked by RIR (AFRINIC has published none so far); the legend shows today's value for each RIR. Hover over the chart, or focus it and use the arrow keys (*Page Up*, *Page Down*, *Home* and *End* go further), to read a single day; *Show as a table* lists the last day of each month. Up to 15 October 2026 the days are computed from the daily output of the RIPE NCC RPKI repository archive, from then on a daily snapshot of the validator behind the page is added. A few days with a partial or missing archive are left out. |
 | **ASPAs by RIR** | How many ASPAs each trust anchor (AFRINIC, APNIC, ARIN, LACNIC, RIPE NCC) validates. Each ASPA is counted once, under the trust anchor of its first source object. The percentage in the tooltip is relative to all ASPAs. |
 | **Providers per ASPA** | How many providers each customer declares, from 1 to 9 and then *10+*. An ASPA with `AS0` counts as one provider. |
 | **Most-named providers** | The ten ASes that appear in the most ASPAs as a provider. Select a bar to look that AS up. |
