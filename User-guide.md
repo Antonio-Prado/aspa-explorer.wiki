@@ -67,9 +67,9 @@ Everything can be used from the keyboard: the lookup field, filters, chips, char
 
 ## Where the data comes from
 
-The data comes from [Routinator](https://github.com/NLnetLabs/routinator), the RPKI validator run at `rpki.ping6.it`. It validates the RPKI repositories of all five RIRs and the page reads two of its outputs:
+The data comes from [Routinator](https://github.com/NLnetLabs/routinator), the RPKI validator run at [rpki.ping6.it](https://rpki.ping6.it/). It validates the RPKI repositories of all five RIRs and the page reads two of its outputs:
 
-- the list of valid ASPAs ([jsonext](https://rpki.ping6.it:8323/jsonext?exclude=routeOrigins,routerKeys), route origins and router keys left out), and
+- the list of valid ASPAs ([jsonext](https://rpki.ping6.it/jsonext?exclude=routeOrigins,routerKeys), route origins and router keys left out), and
 - the validator status, which supplies the last validation time and the Routinator version.
 
 The validator refreshes about every 10 minutes and the web server keeps its answer for 2 minutes, so a new ASPA can take a little while to show up. The *last validation* time in the header tells you how fresh the data is.
