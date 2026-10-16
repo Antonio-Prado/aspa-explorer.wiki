@@ -12,9 +12,9 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 
 | Page | What it covers |
 |---|---|
-| [User guide](user-guide) | How the interface works, what each number means, where the data comes from |
-| [Accessibility](accessibility) | What is in place, known limitations, how to report a barrier |
-| [Deployment](deployment) | How to run your own instance |
+| [User guide](User-guide) | How the interface works, what each number means, where the data comes from |
+| [Accessibility](Accessibility) | What is in place, known limitations, how to report a barrier |
+| [Deployment](Deployment) | How to run your own instance |
 
 ## At a glance
 
