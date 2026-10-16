@@ -87,4 +87,4 @@ If the page shows *Could not load the ASPA data*, the validator is probably rest
 
 ## The footer
 
-The first row shows the **release** you are using, the **commit** it was built from (`sha@YYYYMMDDhhmmss`, Italian time), a link to the [accessibility](Accessibility) statement and the address your request came from as the server sees it. The second row credits the Department of Information Engineering (DEI), University of Padova, FreeBSD and the editor the page was written in.
+The first row shows the **release** you are using, the **commit** it was built from (`sha@YYYYMMDDhhmmss`, Italian time), a link to the [accessibility](Accessibility) statement and the address your request came from as the server sees it, which links to RIPEstat (nothing is sent there unless you follow the link). The second row credits the Department of Information Engineering (DEI), University of Padova, FreeBSD and the editor the page was written in.
