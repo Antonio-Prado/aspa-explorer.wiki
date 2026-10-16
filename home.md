@@ -12,7 +12,7 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 
 | Page | What it covers |
 |---|---|
-| [User guide](User-guide) | How the interface works, what each number means, where the data comes from |
+| [User guide](User-guide) | How the interface works, how to [check an AS path](User-guide#checking-an-as-path), what each number means, where the data comes from |
 | [Accessibility](Accessibility) | What is in place, known limitations, how to report a barrier |
 | [Deployment](Deployment) | How to run your own instance |
 
@@ -25,6 +25,8 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 - A static page: no build step, no dependencies, no cookies.
 
 ![Overview in the dark theme](uploads/5b2aa9697baf47d01dbe68bf93a7a8b0/overview-dark.jpg)
+
+![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ce24124bd1d980f2ae2bdeff1d849086/pathcheck-dark.jpg)
 
 ## Project links
 
