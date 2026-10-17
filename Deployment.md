@@ -1,6 +1,6 @@
 # Deployment
 
-ASPA Explorer is a static page plus an nginx configuration that proxies two endpoints of a Routinator validator. Nothing else is needed on the server.
+ASPA Explorer is a static page plus an nginx configuration that proxies two endpoints of a Routinator validator. Nothing else is needed on the server for the page itself; the per-AS API, badges and feeds need a small job, and the optional notifications a small service (see below).
 
 ## Requirements
 
@@ -31,9 +31,35 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
 | `/data/aspas.json` | proxies Routinator's `/jsonext?exclude=routeOrigins,routerKeys` |
 | `/data/status.json` | proxies Routinator's `/api/v1/status` |
 | `/changes.atom` | proxies the Atom feed of the changes from the `history` branch of the public project (GitLab sends it as text with headers of its own: nginx replaces them with `application/atom+xml`) and caches it for 10 minutes |
+| `/as/AS3333` | the same `index.html`: the page reads the AS number from the address |
+| `/api/v1/as/<n>`, `/badge/AS<n>.svg`, `/feed/AS<n>.atom` | files built by `scripts/build-api.mjs` in a directory that nginx serves (`/var/db/aspa-gen/current` in the example); an AS without files gets a generic answer (JSON with no ASPA, a *none* badge, an empty feed) |
+| `/data/validity/AS<n>/<prefix>` | proxies Routinator's `/api/v1/validity/...` for the origin validation of the routes box |
+| `/api/v1/subscriptions…` | proxies the notifier on the loopback interface (4 KB bodies, 20 requests a minute per visitor) |
 | `/client-ip` | returns the visitor's address as JSON, for the footer (behind a proxy, see [below](#behind-a-reverse-proxy-or-a-cdn)) |
 
 The two data endpoints are cached for 2 minutes. The cache key is built on the rewritten URI, so parameters added by a client cannot bypass the cache. TLS to Routinator is verified. Security headers (Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`) come from `security-headers.conf`.
+
+## The per-AS API, badges and feeds
+
+`scripts/build-api.mjs` reads the validator's ASPAs (`ASPA_DATA`, by default `http://127.0.0.1:8080/data/aspas.json`, the local listener of the nginx configuration) and the `history` branch files (`events.json`, `visibility.json`), and writes one JSON file, one badge and one Atom feed for every AS that has, or ever had, an ASPA or is named as a provider. It builds into a new directory and switches a `current` symlink, so nginx never sees a half-written build; the last three builds are kept.
+
+```
+node scripts/build-api.mjs /var/db/aspa-gen
+```
+
+Run it from cron every 15 minutes as an unprivileged user that owns that directory. The script needs `site/history.js` and `site/quality.js` next to it (`../site/` relative to the script). If you do not run it, the AS endpoints still answer with the generic "no ASPA" replies.
+
+## Notifications (optional)
+
+The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes, announces a change when two polls in a row show it, and sends it to the subscribers; it also serves the subscription API on `127.0.0.1:8090`. It needs Node.js 22 (it uses the built-in `node:sqlite`), runs as an unprivileged user and keeps its data (subscriptions, a secret for the links, the DKIM key) in one directory.
+
+1. Create a service user and a data directory it alone can read (`/var/db/aspa-notify`, mode 700).
+2. Install `notifier/*.mjs` and `site/history.js` so that `notifier/` and `site/` are siblings, for example in `/usr/local/libexec/aspa-notify/`.
+3. **Mail.** Generate a DKIM key (`openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out dkim.key` in the data directory, mode 600) and publish three DNS records for the sending domain: an SPF TXT record that authorizes the server (`v=spf1 ip4:<server address> -all`), a TXT record `<selector>._domainkey.<domain>` with `v=DKIM1; k=rsa; p=<public key>` (the public key is `openssl pkey -in dkim.key -pubout -outform DER | base64`), and a DMARC TXT record at `_dmarc.<domain>` (for example `v=DMARC1; p=none`). The messages are handed to the local `sendmail` (dma on FreeBSD), which delivers them directly, so the server must be allowed to connect to port 25; a reverse DNS name that matches the sending domain helps delivery.
+4. **Service.** On FreeBSD copy `deploy/freebsd/aspa_notify` to `/usr/local/etc/rc.d/`, add `aspa_notify_enable="YES"` to `/etc/rc.conf` and `service aspa_notify start`. The variable that names the service user is `aspa_notify_runas`: it must not be called `aspa_notify_user`, because `rc.subr` would then run `daemon` itself as that user and the pid file could not be written.
+5. **nginx.** The `/api/v1/subscriptions` location of `deploy/nginx/aspa.conf` forwards the visitor's address in `X-Real-IP`; the notifier trusts it only because it listens on the loopback interface.
+
+The settings are environment variables listed at the top of `notifier/main.mjs`: the database and key paths, the DKIM selector and domain, the sender and reply-to addresses, the site address, the data address and the polling interval. Webhooks are called only on `https` addresses whose host name resolves to public addresses (no address literals, no private or reserved ranges, no redirects, five seconds at most); the connection goes to the address that was checked. Limits: 10 subscription requests an hour per visitor, 20 subscriptions per address, 500 per AS, and a few hundred messages an hour overall; unconfirmed requests are deleted after two days, and a webhook that fails five deliveries in a row is switched off. The logs are in `/var/log/aspa-notify.log` and carry no addresses.
 
 ## Behind a reverse proxy or a CDN
 
