@@ -34,6 +34,7 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
 | `/as/AS3333` | the same `index.html`: the page reads the AS number from the address |
 | `/api/v1/as/<n>`, `/badge/AS<n>.svg`, `/feed/AS<n>.atom` | files built by `scripts/build-api.mjs` in a directory that nginx serves (`/var/db/aspa-gen/current` in the example); an AS without files gets a generic answer (JSON with no ASPA, a *none* badge, an empty feed) |
 | `/data/validity/AS<n>/<prefix>` | proxies Routinator's `/api/v1/validity/...` for the origin validation of the routes box |
+| `/api/v1/adoption.json` | the adoption numbers, a file built once a day (`alias` to `/var/db/aspa-gen/adoption.json` in the example) |
 | `/api/v1/subscriptions…` | proxies the notifier on the loopback interface (4 KB bodies, 20 requests a minute per visitor) |
 | `/client-ip` | returns the visitor's address as JSON, for the footer (behind a proxy, see [below](#behind-a-reverse-proxy-or-a-cdn)) |
 
@@ -49,6 +50,16 @@ node scripts/build-api.mjs /var/db/aspa-gen
 
 Run it from cron every 15 minutes as an unprivileged user that owns that directory. The script needs `site/history.js` and `site/quality.js` next to it (`../site/` relative to the script). If you do not run it, the AS endpoints still answer with the generic "no ASPA" replies.
 
+## The adoption numbers
+
+`scripts/build-adoption.mjs` builds `adoption.json`: the networks that the RIPE RIS collectors see (RIPEstat `ris-asns`) and how many have an ASPA, by RIR, country and size, and the 100 largest networks. It needs the five delegation files of the RIRs (country and registry of each AS number) and the CAIDA AS Relationships file (customer cones, read with `bunzip2`); both are kept in a cache directory and fetched again when they are older than a day and a month respectively, about 18 MB in all. Run it once a day as the same unprivileged user as the API builder:
+
+```
+node scripts/build-adoption.mjs /var/db/aspa-gen/adoption.json /var/db/aspa-gen/cache
+```
+
+If the file is missing, the adoption page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
+
 ## Notifications (optional)
 
 The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes, announces a change when two polls in a row show it, and sends it to the subscribers; it also serves the subscription API on `127.0.0.1:8090`. It needs Node.js 22 (it uses the built-in `node:sqlite`), runs as an unprivileged user and keeps its data (subscriptions, a secret for the links, the DKIM key) in one directory.
@@ -59,7 +70,7 @@ The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes, announ
 4. **Service.** On FreeBSD copy `deploy/freebsd/aspa_notify` to `/usr/local/etc/rc.d/`, add `aspa_notify_enable="YES"` to `/etc/rc.conf` and `service aspa_notify start`. The variable that names the service user is `aspa_notify_runas`: it must not be called `aspa_notify_user`, because `rc.subr` would then run `daemon` itself as that user and the pid file could not be written.
 5. **nginx.** The `/api/v1/subscriptions` location of `deploy/nginx/aspa.conf` forwards the visitor's address in `X-Real-IP`; the notifier trusts it only because it listens on the loopback interface.
 
-The settings are environment variables listed at the top of `notifier/main.mjs`: the database and key paths, the DKIM selector and domain, the sender and reply-to addresses, the site address, the data address and the polling interval. Webhooks are called only on `https` addresses whose host name resolves to public addresses (no address literals, no private or reserved ranges, no redirects, five seconds at most); the connection goes to the address that was checked. Limits: 10 subscription requests an hour per visitor, 20 subscriptions per address, 500 per AS, and a few hundred messages an hour overall; unconfirmed requests are deleted after two days, and a webhook that fails five deliveries in a row is switched off. The logs are in `/var/log/aspa-notify.log` and carry no addresses.
+The settings are environment variables listed at the top of `notifier/main.mjs`: the database and key paths, the DKIM selector and domain, the sender and reply-to addresses, the site address, the data address and the polling interval. Webhooks are called only on `https` addresses whose host name resolves to public addresses (no address literals, no private or reserved ranges, no redirects, five seconds at most); the connection goes to the address that was checked. Limits: 10 subscription requests an hour per visitor, 20 subscriptions per address, 500 per AS, and a few hundred messages an hour overall; unconfirmed requests are deleted after two days, and a webhook that fails five deliveries in a row is switched off. The logs are in `/var/log/aspa-notify.log` and carry no addresses. `GET /api/v1/subscriptions/health` tells whether the last reads of the data worked; the status page uses it.
 
 ## Behind a reverse proxy or a CDN
 
