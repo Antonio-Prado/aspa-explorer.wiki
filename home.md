@@ -25,12 +25,12 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 - Recent changes, an Atom feed of them and the history of one AS.
 - ASPA quality: checks that point at likely mistakes in the ASPAs (contradictions, private AS numbers, mutual providers, providers no collector sees, expiring objects), and the neighbours of an origin compared with its ASPA.
 - A page, a badge and an Atom feed for every AS, a public JSON API with an OpenAPI description, and notifications by e-mail or signed webhook.
-- An adoption page (by size of the network, RIR and country, and the largest transit networks without an ASPA), a status page with the freshness of each piece of data, and an examples page with a checker for the list of providers of your own network.
+- A statistics page (the charts of the ASPAs, and the adoption by size of the network, RIR and country, with the largest transit networks without an ASPA), a status page with the freshness of each piece of data, and an examples page with a checker for the list of providers of your own network.
 - A filterable table of all ASPAs.
 - English interface and guide, light and dark themes, keyboard operable.
 - A static page: no build step, no dependencies, no cookies.
 
-![Overview in the dark theme](uploads/cbacb58c30b58352685642e1d325195e/overview-dark.jpg)
+![Statistics in the dark theme: ASPAs over time, stacked by RIR](uploads/55fad59d12d65519cf7dfd5bb1a9db78/statistics-dark.jpg)
 
 ![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ed4ec66ad8c687c448a2b4dca28e2d84/pathcheck-dark.jpg)
 
