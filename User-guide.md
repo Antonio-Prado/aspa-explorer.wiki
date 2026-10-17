@@ -44,7 +44,9 @@ An `AS0 · no providers` chip is not a link. It is the way an AS declares that i
 | **No-provider ASPAs** | ASPAs whose only provider is `AS0`. |
 | **Coverage** | The share of the ASes seen by the RIPE RIS route collectors that have an ASPA, with the number of ASes underneath. |
 
-### The charts
+### The charts, on the statistics page
+
+The charts are on the [statistics page](https://aspa.ping6.it/statistics.html), which the overview points to.
 
 | Chart | Meaning |
 |---|---|
@@ -170,33 +172,38 @@ The API page (<https://aspa.ping6.it/api.html>) describes the JSON, the badge, t
 This is a research service run without guarantees: a notification may be late or, if a mail server rejects the message, lost.
 
 ## Links and keyboard use
+Every AS has a page of its own, `https://aspa.ping6.it/as/AS680`, and the routes of a prefix or an AS have an address too, `https://aspa.ping6.it/#routes=AS3333`.
 
-Each lookup has its own address: `https://aspa.ping6.it/#AS680` opens the page already showing AS680, so you can bookmark or share a result. The same works for any AS number. An AS-path check has its own address too, such as `https://aspa.ping6.it/#path=3356+680&from=up` (`from=up` for a route received from a customer or a peer, `from=down` for one received from a provider).
+An AS-path check has its own address too, such as `https://aspa.ping6.it/#path=3356+680&from=up` (`from=up` for a route received from a customer or a peer, `from=down` for one received from a provider).
 
-Everything can be used from the keyboard: the lookup field, filters, chips, chart bars and the buttons are all reachable with <kbd>Tab</kbd>, and the tooltips follow the focus. The page follows your system's light or dark setting and adapts to narrow screens. See [Accessibility](Accessibility) for details.
+Each lookup has its own address: `https://aspa.ping6.it/#AS680` opens the page already showing AS680, so you can bookmark or share a result. The same works for any AS number.
+
+Everything can be used from the keyboard: the lookup field, the tabs (with the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd>), chips, chart bars and the buttons are all reachable with <kbd>Tab</kbd>, and the tooltips follow the focus. The page follows your system's light or dark setting and adapts to narrow screens.
 
 ## Where the data comes from
-
-The data comes from [Routinator](https://github.com/NLnetLabs/routinator), the RPKI validator run at [rpki.ping6.it](https://rpki.ping6.it/). It validates the RPKI repositories of all five RIRs and the page reads two of its outputs (and a few more files, see below):
+The data comes from [Routinator](https://github.com/NLnetLabs/routinator), the RPKI validator run at [rpki.ping6.it](https://rpki.ping6.it/). It validates the RPKI repositories of all five RIRs and the page reads three of its outputs:
 
 - the list of valid ASPAs ([jsonext](https://rpki.ping6.it/jsonext?exclude=routeOrigins,routerKeys), route origins and router keys left out), and
-- the validator status, which supplies the last validation time and the Routinator version.
+- the validator status, which supplies the last validation time and the Routinator version, and
+- the origin validation of a route (prefix and origin), when you check the routes seen in BGP.
 
-The validator refreshes about every 10 minutes and the web server keeps its answer for 2 minutes, so a new ASPA can take a little while to show up. The *last validation* time in the header tells you how fresh the data is.
+The chart of ASPAs over time, the changes and the quality checks read four more files, `history.json`, `events.json`, `changes.atom` and `visibility.json`, from the `history` branch of the [public project](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/tree/history), where a daily job adds one row and the day's changes. The routes seen in BGP come from RIPEstat, in your browser, when you ask for them.
 
-The chart of ASPAs over time, the changes and the quality checks read four more files, `history.json`, `events.json`, `changes.atom` and `visibility.json`, from the `history` branch of the [public project](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/tree/history), where a daily job adds one row and the day's changes. The routes seen in BGP come from RIPEstat when you ask for them.
+The numbers behind the statistics page and the country of each AS are built once a day from public datasets: the delegation files of the five RIRs (the country and the registry of each AS number), the [CAIDA AS Relationships dataset](https://www.caida.org/catalog/datasets/as-relationships/) (the size of a network, the Tier-1 list and the exchange-point ASes) and the list of the ASes that the RIPE RIS collectors see. The JSON, the badge and the feed of each AS are built every 15 minutes from the validator's list and the history files.
+
+The validator refreshes about every 10 minutes and the web server keeps its answer for 2 minutes, so a new ASPA can take a little while to show up here. The *last validation* time in the header tells you how fresh the data is.
 
 ## Reading the results
-
 - **No ASPA is not an error.** Many ASes have not published one yet. It only means the page has nothing to show for them.
 - The page shows what **this validator** sees. Another validator, or the same one a few minutes later, may differ slightly.
 - An ASPA lists providers for one customer. It says nothing about peers, and it does not check any specific BGP route: that is done by routers that use these objects.
 - Validity dates are those in the signed object. An expired ASPA is not shown, because the validator discards it.
+- **A valley is not always a leak.** An ASPA that does not list one of its real providers makes valid routes look like valleys; read the table of leaks together with the evidence about the providers.
+- **Evidence and tromboning candidates are readings, not verdicts.** They come from the routes that the collectors see now (a table dump up to eight hours old). No evidence is not proof of a peer, and the country where an AS is registered is not where it works.
 
 ## If something does not load
-
-If the page shows *Could not load the ASPA data*, the validator is probably restarting. Wait a minute and reload. If it persists, the error text in the message shows which request failed.
+If the page shows *Could not load the ASPA data*, the validator is probably restarting. Wait a minute and reload. If it persists, the error text in the message shows which request failed. If a number or a table looks old, open the [status page](https://aspa.ping6.it/status.html) (the last item of the menu, with a dot): it says which piece is late.
 
 ## The footer
+The first row shows the **release** you are using, the **commit** it was built from (`sha@YYYYMMDDhhmmss`, Italian time), a link to the [accessibility](Accessibility) statement and the address your request came from as the server sees it, which links to RIPEstat (nothing is sent there unless you follow the link). The second row credits the Department of Information Engineering (DEI), University of Padova, FreeBSD, the validator (Routinator) and the editor the page was written in, and ends with a heart. The **menu** at the top has Home, Statistics, Examples, API, Guide and Status, with a dot that says whether the checks of the status page are green (all green), orange (some are not) or red (all red).
 
-The first row shows the **release** you are using, the **commit** it was built from (`sha@YYYYMMDDhhmmss`, Italian time), a link to the [accessibility](Accessibility) statement and the address your request came from as the server sees it, which links to RIPEstat (nothing is sent there unless you follow the link). The second row credits the Department of Information Engineering (DEI), University of Padova, FreeBSD and the editor the page was written in.
