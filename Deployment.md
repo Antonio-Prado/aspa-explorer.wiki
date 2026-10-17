@@ -84,7 +84,7 @@ The history of the leaks can be filled in backwards: `node scripts/build-leaks.m
 node scripts/build-validators.mjs /var/db/aspa-gen/validators.json
 ```
 
-If a file is missing, its Statistics section and its line on the Status page show an error and everything else works. The browser also connects to `stat.ripe.net`, `atlas.ripe.net` and `wss://ris-live.ripe.net` (the `connect-src` of the content security policy in `deploy/nginx/security-headers.conf`).
+If a file is missing, its Statistics section and its line on the Status page show an error and everything else works. The browser also connects to `stat.ripe.net`, `api.globalping.io` and `wss://ris-live.ripe.net` (the `connect-src` of the content security policy in `deploy/nginx/security-headers.conf`).
 
 ## Notifications (optional)
 
