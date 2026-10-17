@@ -37,6 +37,7 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
 | `/data/validity/AS<n>/<prefix>` | proxies Routinator's `/api/v1/validity/...` for the origin validation of the routes box |
 | `/api/v1/aspas.json`, `/api/v1/aspas.csv`, `/api/v1/meta.json` | the whole list of ASPAs and when the files were built, from the same directory as the per-AS files |
 | `/api/v1/adoption.json`, `/api/v1/asn-registry.json` | the adoption numbers and the country and registry of every AS seen in BGP, files built once a day (`alias` to `/var/db/aspa-gen/` in the example) |
+| `/api/v1/leaks.json`, `/api/v1/validators.json` | the route-leak table and the comparison of validators, files built by the two builders below (`alias` to `/var/db/aspa-gen/`) |
 | `/adoption.html` | a permanent redirect to `/statistics.html`, the name of the page before it also held the charts |
 | `/api/v1/subscriptions…` | proxies the notifier on the loopback interface (4 KB bodies, 20 requests a minute per visitor) |
 | `/client-ip` | returns the visitor's address as JSON, for the footer (behind a proxy, see [below](#behind-a-reverse-proxy-or-a-cdn)) |
@@ -62,6 +63,22 @@ node scripts/build-adoption.mjs /var/db/aspa-gen/adoption.json /var/db/aspa-gen/
 ```
 
 The same run writes `asn-registry.json` next to it: the country and registry of every AS seen in BGP, which the page uses for the possible-tromboning table (`/api/v1/asn-registry.json`). If the file is missing, the adoption page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
+
+## The route-leak and validator builders
+
+`scripts/build-leaks.mjs` reads the MRT table dumps of the RIPE RIS collectors (`LEAKS_COLLECTORS`, default `rrc00,rrc01,rrc03`; about 75 seconds and 340 MB of memory per collector) with the stream reader `scripts/mrt.mjs`, and the CAIDA relationships from the adoption cache. Run it once a day after the adoption builder, with `site/verify.js` next to `scripts/`:
+
+```
+node scripts/build-leaks.mjs /var/db/aspa-gen/leaks.json
+```
+
+`scripts/build-validators.mjs` fetches the ASPAs from the validator and from the JSON exports of rpki-client and compares them; run it every hour:
+
+```
+node scripts/build-validators.mjs /var/db/aspa-gen/validators.json
+```
+
+If a file is missing, its Statistics section and its line on the Status page show an error and everything else works. The browser also connects to `stat.ripe.net`, `atlas.ripe.net` and `wss://ris-live.ripe.net` (the `connect-src` of the content security policy in `deploy/nginx/security-headers.conf`).
 
 ## Notifications (optional)
 
@@ -104,7 +121,7 @@ Three jobs run only from pipeline schedules, on the runner of the host that serv
 
 | `mirror-wiki` (`SCHEDULE=wiki`) | daily, 06:50 | Copies the wiki of the internal project to the public mirror. It can be run at once by starting a pipeline with that variable. |
 
-**On the host, outside the CI.** Three things run on the server itself, as unprivileged users: the builder of the per-AS files (`scripts/build-api.mjs`, every 15 minutes, from `cron`), the builder of the adoption numbers and the AS registry (`scripts/build-adoption.mjs`, once a day, from `cron`) and the notifier (`notifier/main.mjs`, an `rc` service). After a change to a file that they use, copy it to the host (and restart the notifier).
+**On the host, outside the CI.** Several things run on the server itself, as unprivileged users: the builder of the per-AS files (`scripts/build-api.mjs`, every 15 minutes, from `cron`), the builder of the adoption numbers and the AS registry (`scripts/build-adoption.mjs`, once a day, from `cron`), the builders of the route leaks (once a day) and of the validator comparison (every hour), and the notifier (`notifier/main.mjs`, an `rc` service). After a change to a file that they use, copy it to the host (and restart the notifier).
 
 **Host setup for the audit.** `pkg audit` reads a vulnerability database that must be refreshed by root. `deploy/freebsd/pkg-audit-refresh` does it daily (cron file `deploy/freebsd/pkg-audit-refresh.cron`) and records the time of the last successful check; the job complains when that check is older than four days. Job logs are visible to project members only, because they list the packages installed on the host.
 

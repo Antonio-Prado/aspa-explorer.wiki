@@ -101,7 +101,15 @@ When the ASPAs prove a path wrong, a **Route leaks (valleys) seen now** table gr
 
 Under the neighbours, **Possible tromboning** looks at the routes that collectors fed by networks of the same country as the origin see for it. In the literature (Edmundson, Ensafi, Feamster and Rexford at Princeton, after Obar and Clement) a route trombones when it starts and ends in the same country but crosses another one, which they measure with traceroutes; it is a matter of geography and delay, and it has nothing to do with valleys: a perfectly valid path can trombone. From BGP only a candidate can be seen, so the page says how many of those routes go through a network registered in another country or in another RIR region, and which networks they are, when at least three networks of the country feed the collectors. **It is a lead, not proof**: the country where an AS is registered is not where it works (a transit network registered in the United States has points of presence in Europe), and an exchange point can keep a route local. To confirm a case, measure the path from a probe in the country, for instance with RIPE Atlas, and look at the latency.
 
+Tromboning also has a line on measuring it: the number of RIPE Atlas probes in the country and in the AS, and the `ripe-atlas measure traceroute` command to run from the country.
+
+**Watch the updates live.** For an AS, a panel opens a connection from your browser to [RIPE RIS Live](https://ris-live.ripe.net/) and checks every announcement with the ASPAs as it arrives, for the routes the AS originates or for the routes that go through it. It stops after five minutes or 300 announcements. RIPE sees your address, as for any site you visit; nothing goes through this site.
+
 **Privacy.** Unlike the AS path check, this box does send what you type, the prefix or the AS number, to [RIPEstat](https://stat.ripe.net/) in your browser, and receives the routes from there; the page's own server does not see it. The ROA checks are asked of this site (which asks the validator), one request per prefix and origin; they are not sent to anyone else. The address `https://aspa.ping6.it/#routes=AS3333` opens the page with that check.
+
+## The neighbourhood graph
+
+On the page of an AS, **Show its neighbourhood as a graph** draws the providers of its ASPA above it and the ASes whose ASPA names it as a provider below it (an AS on both sides is marked as listing each other). **Add the neighbours that the routes show** reads the routes and draws, on the right, the six most seen neighbours that no ASPA lists, with the evidence about each: *looks like a provider, not in its ASPA* or *no evidence*. If every neighbour seen is already in the graph, the page says there is nothing to add.
 
 ## Recent changes and the history of an AS
 
@@ -138,6 +146,10 @@ The statistics page (<https://aspa.ping6.it/statistics.html>, formerly the adopt
 - **by RIR**, the registry where the AS number was registered (from the delegation files of the five RIRs), which is not always the trust anchor that holds the ASPA;
 - **by country**, the country recorded in those files: where the number was registered, not necessarily where the network operates. Only countries with a minimum number of networks are listed by default, because a percentage of a handful of networks says little;
 - **the 100 largest networks** by cone, each with its ASPA state, and a switch to show only those without one.
+
+**Route leaks today.** Every route of three RIPE RIS collectors (rrc00, rrc01 and rrc03; some 137 million routes in the table dumps, read once a day) is checked with the downstream ASPA verification. Places of valley are grouped by the two ASes it lies between, and told apart: a *possible leak* when the first AS after the climb is a peer or a customer of the one before it (CAIDA relationships), a *gap in an ASPA* when it is a provider, which most likely means an ASPA that forgets a real provider. Available as `/api/v1/leaks.json`.
+
+**Validators compared.** The ASPAs of this site's Routinator, of rpki-client (the console of the project) and of the rpki-client that Cloudflare runs, side by side: how many customers have the same providers in all of them, and the ones that differ, with the providers each validator has. Rebuilt every hour, as `/api/v1/validators.json`.
 
 The numbers are rebuilt once a day and available as JSON at `/api/v1/adoption.json`. ASPAs of networks that the collectors do not see are not counted.
 
