@@ -126,11 +126,11 @@ The checks that need to know which ASes appear in BGP use a list refreshed every
 
 In **Check the routes seen in BGP**, a table of the **neighbours** of the origin lists the AS right before the origin in each path, how many routes go through it, whether the origin's ASPA lists it, and how many of those routes are valid, unknown or invalid; it also shows the providers that are listed but not seen. A neighbour that is a peer or a customer is not meant to be in an ASPA, so *not listed* is a gap only for a neighbour that is a provider; the invalid routes through not-listed neighbours are the ones to look at first.
 
-## Adoption
+## Statistics
 
 ![The adoption page: the largest transit networks without an ASPA](uploads/c9b4e1b08b8265c750bfdcd5dc8033c0/adoption-dark.jpg)
 
-The adoption page (<https://aspa.ping6.it/adoption.html>) answers who has an ASPA and who has not. The base is the set of networks (ASes) that the RIPE RIS collectors see in BGP; *coverage* is the share of them with a valid ASPA. It is shown:
+The statistics page (<https://aspa.ping6.it/statistics.html>, formerly the adoption page) first has the charts of the ASPAs: **ASPAs over time** (daily since October 2023; stacked by RIR, or the total, the provider ASes, the median providers per ASPA, the no-provider ASPAs or the coverage, over any period, with a logarithmic scale and a download of the daily data as CSV or JSON), **ASPAs by RIR**, **providers per ASPA** and the **most-named providers**. Then it answers who has an ASPA and who has not. The base is the set of networks (ASes) that the RIPE RIS collectors see in BGP; *coverage* is the share of them with a valid ASPA. It is shown:
 
 - **by size of the network**, from the *customer cone*: the networks that one reaches through its customers, counting those of its customers' customers and so on, taken from the [CAIDA AS Relationships dataset](https://www.caida.org/catalog/datasets/as-relationships/). A network with no customers is a *stub*. The cone is inferred from observed routes, so it is an estimate and tends to be generous for large networks;
 - **by RIR**, the registry where the AS number was registered (from the delegation files of the five RIRs), which is not always the trust anchor that holds the ASPA;
