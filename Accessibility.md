@@ -7,7 +7,9 @@ ASPA Explorer is built to be usable by everyone, including people who use a keyb
 ## What is in place
 
 - **Keyboard.** Every control can be reached and used with <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd>, <kbd>Enter</kbd> and <kbd>Space</kbd>. The focused element has a visible outline. A *Skip to main content* link appears first when you press <kbd>Tab</kbd>.
-- **Structure.** Pages use landmarks (header, main, footer) and a single heading hierarchy. The table has a caption and column headers, and every form field has a label.
+- **Structure.** Pages use landmarks (header, main, footer) and a single heading hierarchy. Tables have a caption and column headers, those that can be wide are keyboard-focusable regions with a label, and every form field has a label (the notification form has a hidden field that only bots fill, which is not in the tab order and is hidden from assistive technology).
+- **Tabs.** The tools and the data sections of the home page are tabs that follow the ARIA tabs pattern: one tab is in the tab order, the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between them, the selected one is announced, and the panels are labelled by their tab.
+- **Status dot.** The dot next to *Status* in the menu is not the only way the state is given: it has a text for screen readers and a tooltip, and the status page says the same in words.
 - **Charts.** Each bar or column, and the chart of ASPAs over time, can take keyboard focus, carries its label and value as text, and shows its tooltip on focus as well as on hover. The exact numbers are also in the table and in the lookup results, so no information depends on seeing the chart.
 - **Colour.** Text and controls meet the WCAG AA contrast ratio in the light and the dark theme, which follow the system setting. Colour is never the only way something is shown.
 - **Screen readers.** Lookup and path-check results are announced when they appear. Decorative images are hidden from assistive technology and meaningful ones have a text alternative.
@@ -17,6 +19,7 @@ ASPA Explorer is built to be usable by everyone, including people who use a keyb
 ## Known limitations
 
 - Tables and chips can be long: a large provider set or the long table are tiring to read with a screen reader. Use the lookup or the AS filter to narrow them down.
+- The results of the routes box (paths, neighbours, leaks) can be long. The hop-by-hop detail of a path opens under its row; the routes table can be narrowed by asking for a single prefix.
 - The outside links (bgp.tools, RIPEstat) and the validator's raw JSON are not under this project's control.
 
 ## Found a barrier?
