@@ -99,11 +99,11 @@ A neighbour counts as a provider when the route of the origin passes through it 
 
 When the ASPAs prove a path wrong, a **Route leaks (valleys) seen now** table groups the paths by the place of the valley: the two ASes it lies between, the ASes inside it (the ones to look at first), and how many paths, routes and feeders see it, with a link that opens the path in the path check. A valley is a route that came down from a provider or a peer and went up again: a route leak, or a forged path. The ASPAs prove it only where they are published, so paths of unknown verdict may hide others. And the valley can be the fault of an ASPA, not of a leaker: an ASPA that does not list one of its real providers makes valid routes look like valleys, so read the table together with the evidence about the providers of the origin, just below it.
 
-![Possible tromboning of AS12779](uploads/b54a0e58e81ae269123ae60f134c17f3/tromboning-dark.jpg)
-
 ![A starting point for the ASPA of AS12779](uploads/a16772faa10887be360f4a3d35a06f60/suggest-dark.jpg)
 
 For an AS, **A starting point for the ASPA** follows the neighbours table: the providers with strong evidence are proposed (the ones the ASPA already lists stay, whether the routes show them or not, because a backup provider is invisible), the neighbours with weak evidence are only a lead to check by hand, and a field with the list is ready to copy. It is a proposal from what the collectors see, not a verdict: only the holder of the AS knows its upstreams. Check it with the checker of the examples page and publish it as that page explains.
+
+![Tromboning of AS41327, measured from twelve probes in Italy](uploads/3e06bfcca3497e8b6b5430310dd90e69/tromboning-dark.jpg)
 
 Under the paths, **Tromboning** measures it. In the literature (Edmundson, Ensafi, Feamster and Rexford at Princeton, after Obar and Clement) a route trombones when it starts and ends in the same country but goes far away on the way, which they measure with traceroutes; it is a matter of geography and delay, and it has nothing to do with valleys: a perfectly valid path can trombone. BGP cannot tell it, and the country where an AS is registered is not where it works, so the page does not guess: the country of the AS only chooses where the probes are, and the measurement below tells.
 
@@ -241,7 +241,7 @@ The validator refreshes about every 10 minutes and the web server keeps its answ
 - An ASPA lists providers for one customer. It says nothing about peers, and it does not check any specific BGP route: that is done by routers that use these objects.
 - Validity dates are those in the signed object. An expired ASPA is not shown, because the validator discards it.
 - **A valley is not always a leak.** An ASPA that does not list one of its real providers makes valid routes look like valleys; read the table of leaks together with the evidence about the providers.
-- **Evidence and tromboning candidates are readings, not verdicts.** They come from the routes that the collectors see now (a table dump up to eight hours old). No evidence is not proof of a peer, and the country where an AS is registered is not where it works.
+- **Evidence and the measurement of the tromboning are readings, not verdicts.** They come from the routes that the collectors see now (a table dump up to eight hours old). No evidence is not proof of a peer, and the country where an AS is registered is not where it works.
 
 ## If something does not load
 If the page shows *Could not load the ASPA data*, the validator is probably restarting. Wait a minute and reload. If it persists, the error text in the message shows which request failed. If a number or a table looks old, open the [status page](https://aspa.ping6.it/status.html) (the last item of the menu, with a dot): it says which piece is late.

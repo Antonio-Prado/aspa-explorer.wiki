@@ -62,7 +62,7 @@ Run it from cron every 15 minutes as an unprivileged user that owns that directo
 node scripts/build-adoption.mjs /var/db/aspa-gen/adoption.json /var/db/aspa-gen/cache
 ```
 
-The same run writes `asn-registry.json` next to it: the country and registry of every AS seen in BGP, which the page uses for the possible-tromboning table (`/api/v1/asn-registry.json`). If the file is missing, the adoption page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
+The same run writes `asn-registry.json` next to it: the country and registry of every AS seen in BGP, which the page uses to choose the country of the probes of the tromboning measurement (`/api/v1/asn-registry.json`). If the file is missing, the adoption page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
 
 ## The route-leak and validator builders
 
@@ -114,7 +114,7 @@ If the site, or the validator, sits behind a reverse proxy or a CDN, three thing
 4. Tag `vX.Y.Z`, push the tag and create the release with the changelog entry as notes.
 
 ## Checks
-`make check` runs the same checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`, every page), the nginx configuration test (with a throwaway certificate, on unprivileged ports), the version consistency check, a security lint of the browser code (ESLint rules that forbid `innerHTML`, `eval` and similar) and the unit tests (`make test`): the ASPA path verification, the API and adoption builders, the evidence and tromboning readings, the checks of the status page and the notifier. The pipeline also scans the whole git history for secrets with gitleaks (`make secrets`).
+`make check` runs the same checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`, every page), the nginx configuration test (with a throwaway certificate, on unprivileged ports), the version consistency check, a security lint of the browser code (ESLint rules that forbid `innerHTML`, `eval` and similar) and the unit tests (`make test`): the ASPA path verification, the API and adoption builders, the evidence and traceroute readings, the checks of the status page and the notifier. The pipeline also scans the whole git history for secrets with gitleaks (`make secrets`).
 
 ## Scheduled jobs
 
