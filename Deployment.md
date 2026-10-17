@@ -58,7 +58,7 @@ Run it from cron every 15 minutes as an unprivileged user that owns that directo
 node scripts/build-adoption.mjs /var/db/aspa-gen/adoption.json /var/db/aspa-gen/cache
 ```
 
-If the file is missing, the adoption page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
+The same run writes `asn-registry.json` next to it: the country and registry of every AS seen in BGP, which the page uses for the possible-tromboning table (`/api/v1/asn-registry.json`). If the file is missing, the adoption page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
 
 ## Notifications (optional)
 
