@@ -12,6 +12,8 @@ ASPA Explorer shows every ASPA that a Routinator validator currently considers v
 
 At the top of the page a line summarises the data: the number of ASPAs, the time of the last validation run (always in UTC) and the version of the validator that produced it.
 
+The home page has two sets of tabs. The first, **Look up an AS**, **Check an AS path** and **Routes seen in BGP**, holds the three tools, one at a time; the result appears under the tool. The second, **Overview**, **Recent changes**, **ASPA quality** and **All ASPAs**, holds the data. The tabs work with the arrow keys, Home and End. Every address keeps working: `#AS680` opens the lookup, `#path=…` the path check, `#routes=…` the routes, and `#overview`, `#changes`, `#quality` and `#all` open the data tabs.
+
 ## Looking up an AS
 
 Type an AS number in the box at the top and press **Look up**. All of these are accepted: `AS680`, `as 680` and `680`. AS numbers go up to 4294967295. Anything else shows a short hint instead of a result.
@@ -67,7 +69,7 @@ The table lists every ASPA in order of customer AS number, with the customer, it
 
 The **Check an AS path** box applies the ASPA verification procedure to a path and shows why it passes or fails. It runs in your browser, on the ASPA objects listed on the page: nothing you type is sent anywhere.
 
-![Checking the AS path 3356 1299 680: the verdict and the hop-by-hop table](uploads/ce24124bd1d980f2ae2bdeff1d849086/pathcheck-dark.jpg)
+![Checking the AS path 3356 1299 680: the verdict and the hop-by-hop table](uploads/ed4ec66ad8c687c448a2b4dca28e2d84/pathcheck-dark.jpg)
 
 Paste the path as your router shows it, with the **neighbour first and the origin last**, for example `3356 1299 680` (a leading `AS` is optional), and say where the route comes from:
 
@@ -89,7 +91,7 @@ Limits: repeated ASes (prepending) are removed before checking; paths with an AS
 
 ## Checking the routes seen in BGP
 
-![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/7e828d8896a7438397bf36f7dccc6690/routes-dark.jpg)
+![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/023a55e5270dcb3e6f02f25d71eee49e/routes-dark.jpg)
 
 The **Check the routes seen in BGP** box takes a prefix (`193.0.0.0/21`) or an AS number (`AS3333`), fetches the routes that the [RIPE RIS](https://ris.ripe.net/) route collectors see right now and applies the ASPA verification to every distinct AS path. For an AS the routes are the ones it originates.
 
@@ -107,7 +109,7 @@ The changes since 12 October 2023 were reconstructed from the daily output of th
 
 ## ASPA quality
 
-![The ASPA quality section: errors, warnings and notes](uploads/a6365a308d04b5f233f911e2f1f68bde/quality-dark.jpg)
+![The ASPA quality section: errors, warnings and notes](uploads/3cb27dc8f5444bf9598d5ff810194462/quality-dark.jpg)
 
 The **ASPA quality** section runs checks on every ASPA listed on the page and shows how many ASPAs have an **error** (something that cannot be right), a **warning** (very likely worth fixing) or a **note** (worth a look). Each group opens into the list of ASPAs, with a short explanation of why it matters.
 
