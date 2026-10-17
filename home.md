@@ -56,4 +56,4 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 &nbsp;&nbsp;&nbsp;
 [![vi, the text editor](uploads/ce7507040df04d85e491daf229a9c5c2/vi-logo.svg){height=32}](https://en.wikipedia.org/wiki/Vi_%28text_editor%29)
 &nbsp;&nbsp;&nbsp;
-*Inspired by passion* ❤️
+❤️
