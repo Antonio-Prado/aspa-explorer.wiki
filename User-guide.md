@@ -101,6 +101,10 @@ When the ASPAs prove a path wrong, a **Route leaks (valleys) seen now** table gr
 
 ![Possible tromboning of AS12779](uploads/b54a0e58e81ae269123ae60f134c17f3/tromboning-dark.jpg)
 
+![A starting point for the ASPA of AS12779](uploads/a16772faa10887be360f4a3d35a06f60/suggest-dark.jpg)
+
+For an AS, **A starting point for the ASPA** follows the neighbours table: the providers with strong evidence are proposed (the ones the ASPA already lists stay, whether the routes show them or not, because a backup provider is invisible), the neighbours with weak evidence are only a lead to check by hand, and a field with the list is ready to copy. It is a proposal from what the collectors see, not a verdict: only the holder of the AS knows its upstreams. Check it with the checker of the examples page and publish it as that page explains.
+
 Under the neighbours, **Possible tromboning** looks at the routes that collectors fed by networks of the same country as the origin see for it. In the literature (Edmundson, Ensafi, Feamster and Rexford at Princeton, after Obar and Clement) a route trombones when it starts and ends in the same country but crosses another one, which they measure with traceroutes; it is a matter of geography and delay, and it has nothing to do with valleys: a perfectly valid path can trombone. From BGP only a candidate can be seen, so the page says how many of those routes go through a network registered in another country or in another RIR region, and which networks they are, when at least three networks of the country feed the collectors. **It is a lead, not proof**: the country where an AS is registered is not where it works (a transit network registered in the United States has points of presence in Europe), and an exchange point can keep a route local. To confirm a case, measure the path from a probe in the country, for instance with RIPE Atlas, and look at the latency.
 
 Tromboning also has a line on measuring it: the number of RIPE Atlas probes in the country and in the AS, and the `ripe-atlas measure traceroute` command to run from the country.
@@ -122,6 +126,10 @@ On the page of an AS, **Show its neighbourhood as a graph** draws the providers 
 **Recent changes** lists, for each of the last 14 days, the ASPAs that appeared (*new*), changed their providers (the providers added are marked `+`, the ones dropped `-`) or disappeared. The same list is available as an [Atom feed](https://aspa.ping6.it/changes.atom). The *History* block of a lookup shows every change of the AS's own ASPA and the day an ASPA first named it as a provider.
 
 The changes since 12 October 2023 were reconstructed from the daily output of the RIPE NCC RPKI repository archive; since 16 October 2026 they come from the validator behind the page, which can show a brief disappearance when a repository was unreachable. An ASPA that already existed on 12 October 2023 is shown as new on that day.
+
+![Compare two dates for AS12779](uploads/e536dd938ad60c9d4df790a21ab920e2/compare-dark.jpg)
+
+On the page of an AS, **Compare two dates** shows what changed for it between two days: the providers its ASPA added or dropped, the ASPAs that began or stopped naming it as a provider and, for the days since 17 October 2026, the places of valley that involve it (the daily files of the last 60 days are kept). The state is the one at the end of each day.
 
 ## ASPA quality
 
@@ -159,6 +167,8 @@ The statistics page (<https://aspa.ping6.it/statistics.html>, formerly the adopt
 
 ![Validators compared](uploads/d9651517f6f4b048d7eb485bcc5d6116/validators-dark.jpg)
 
+**Over time** is the chart of the places of possible leak and of gap, one point a day (`/api/v1/leaks-history.json`). It started on 17 October 2026, so it is short at first. A change can come from the routes, from the ASPAs published that day or from the relationships dataset.
+
 **Validators compared.** The ASPAs of this site's Routinator, of rpki-client (the console of the project) and of the rpki-client that Cloudflare runs, side by side: how many customers have the same providers in all of them, and the ones that differ, with the providers each validator has. Rebuilt every hour, as `/api/v1/validators.json`.
 
 The numbers are rebuilt once a day and available as JSON at `/api/v1/adoption.json`. ASPAs of networks that the collectors do not see are not counted.
@@ -186,6 +196,8 @@ The API page (<https://aspa.ping6.it/api.html>) describes the JSON, the badge, t
 ## Notifications by e-mail and webhook
 
 **Get notified by e-mail or webhook** subscribes you to one AS. You receive a message when its own ASPA appears, changes or disappears, and when another ASPA adds or drops it as a provider (the same events as its feed). The validator is checked every ten minutes, and a change is announced only when two checks in a row show it, so that a repository that is unreachable for a moment does not cause a false alarm.
+
+As an extra, a box under the form asks for the **places of valley** that involve the AS: once a day, when a new one appears (the AS inside a valley, or its ASPA that seems to miss a provider), you get one message each. The places that exist when you subscribe are not announced, only the new ones. The box is chosen when you subscribe; to change it, stop and subscribe again. A webhook receives them as `aspa.leak`.
 
 - **E-mail.** Type your address. A message with a link comes to it; nothing is sent until you open the link and press the button. Every notification has a link to stop, and a `List-Unsubscribe` header that mail programs show as an unsubscribe button. The messages come from `notifications@aspa.ping6.it`, are signed with DKIM and are plain text. If they land in the spam folder, mark them as not spam.
 - **Webhook.** Give an `https` address with a public host name (port 443 or 8443; not an IP address, not a private network). The service first sends a `verification` request with a random `challenge`, and the address must answer with a 2xx status and repeat the challenge in the body; only then the subscription is active, and the **secret** is shown once. Each delivery is a JSON `POST` signed in the `X-ASPA-Signature` header (HMAC-SHA256 of the timestamp, a dot and the body, with the secret); the format is on the API page. A webhook that fails five deliveries in a row is switched off.

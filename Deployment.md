@@ -72,6 +72,8 @@ The same run writes `asn-registry.json` next to it: the country and registry of 
 node scripts/build-leaks.mjs /var/db/aspa-gen/leaks.json
 ```
 
+Besides `leaks.json`, the same run writes `leaks-by-as.json` (the places of valley that involve each AS, seen by at least three feeders), `leaks-history.json` (one row of totals a day) and `leaks-days/YYYYMMDD.json` (the by-AS file of each of the last 60 days); nginx serves them as `/api/v1/leaks-by-as.json`, `/api/v1/leaks-history.json` and `/api/v1/leaks-by-as/YYYYMMDD.json` (see `deploy/nginx/aspa.conf`).
+
 `scripts/build-validators.mjs` fetches the ASPAs from the validator and from the JSON exports of rpki-client and compares them; run it every hour:
 
 ```
@@ -82,7 +84,7 @@ If a file is missing, its Statistics section and its line on the Status page sho
 
 ## Notifications (optional)
 
-The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes, announces a change when two polls in a row show it, and sends it to the subscribers; it also serves the subscription API on `127.0.0.1:8090`. It needs Node.js 22 (it uses the built-in `node:sqlite`), runs as an unprivileged user and keeps its data (subscriptions, a secret for the links, the DKIM key) in one directory.
+The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes (and the by-AS leaks file, read from `LEAKS_BY_AS`, default `http://127.0.0.1:8080/api/v1/leaks-by-as.json`, for the subscriptions that ask for places of valley; an older database gets the `leaks` column by itself), announces a change when two polls in a row show it, and sends it to the subscribers; it also serves the subscription API on `127.0.0.1:8090`. It needs Node.js 22 (it uses the built-in `node:sqlite`), runs as an unprivileged user and keeps its data (subscriptions, a secret for the links, the DKIM key) in one directory.
 
 1. Create a service user and a data directory it alone can read (`/var/db/aspa-notify`, mode 700).
 2. Install `notifier/*.mjs` and `site/history.js` so that `notifier/` and `site/` are siblings, for example in `/usr/local/libexec/aspa-notify/`.
