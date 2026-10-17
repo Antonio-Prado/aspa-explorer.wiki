@@ -12,7 +12,7 @@ ASPA Explorer shows every ASPA that a Routinator validator currently considers v
 
 At the top of the page a line summarises the data: the number of ASPAs, the time of the last validation run (always in UTC) and the version of the validator that produced it.
 
-The home page has two sets of tabs. The first, **Look up an AS**, **Check an AS path** and **Routes seen in BGP**, holds the three tools, one at a time; the result appears under the tool. The second, **Overview**, **Recent changes**, **ASPA quality** and **All ASPAs**, holds the data. The tabs work with the arrow keys, Home and End. Every address keeps working: `#AS680` opens the lookup, `#path=…` the path check, `#routes=…` the routes, and `#overview`, `#changes`, `#quality` and `#all` open the data tabs.
+The home page has two sets of tabs. The first, **Look up an AS**, **Check an AS path** and **Routes seen in BGP**, holds the three tools, one at a time; the result appears under the tool. The second, **Overview**, **Recent changes**, **ASPA quality** holds the data. The tabs work with the arrow keys, Home and End. Every address keeps working: `#AS680` opens the lookup, `#path=…` the path check, `#routes=…` the routes, and `#overview`, `#changes` and `#quality` open the data tabs. The full list of ASPAs, which used to be a table here, is a download on the API page (an old `#all` link goes there).
 
 ## Looking up an AS
 
@@ -54,16 +54,6 @@ An `AS0 · no providers` chip is not a link. It is the way an AS declares that i
 | **Most-named providers** | The ten ASes that appear in the most ASPAs as a provider. Select a bar to look that AS up. |
 
 Hover over a bar or column, or move the keyboard focus onto it, to see the exact value in a tooltip.
-
-## The table of all ASPAs
-
-The table lists every ASPA in order of customer AS number, with the customer, its providers and the RIR.
-
-- **Filter by AS number** shows the ASPAs where that AS is the customer *or* one of the providers. It needs a complete AS number; partial numbers or text are not searched, and the counter tells you so.
-- **All RIRs** restricts the table to one trust anchor. It combines with the AS filter.
-- The counter shows how many ASPAs match.
-- The table shows 20 rows at a time. Use **Show N more** under it to load the next batch. Provider sets longer than eight entries can be expanded with **+N more**.
-- Every AS in the table is a link to its lookup.
 
 ## Checking an AS path
 
@@ -149,7 +139,7 @@ The examples page (<https://aspa.ping6.it/examples.html>) explains what to put i
 
 ![The status page: each part of the service with its state](uploads/ad285ebcf303512bfd70db07d10c0955/status-light.jpg)
 
-The status page (<https://aspa.ping6.it/status.html>, also linked in the footer) shows when each part was last updated: the validator, the per-AS files of the API, the daily history, the BGP visibility file used by the quality checks, the adoption numbers and the notification service. A part is *late* when it is older than expected and *down* when it is much older or does not answer. The page checks from your browser, so it shows what you would get, and refreshes every minute.
+The status page (<https://aspa.ping6.it/status.html>, the last item of the menu at the top) shows when each part was last updated: the validator, the per-AS files of the API, the daily history, the BGP visibility file used by the quality checks, the adoption numbers and the notification service. A part is *late* when it is older than expected and *down* when it is much older or does not answer. The page checks from your browser, so it shows what you would get, and refreshes every minute.
 
 ## Sharing, badges, feeds and the API
 
@@ -157,7 +147,7 @@ The status page (<https://aspa.ping6.it/status.html>, also linked in the footer)
 
 Every AS has a page of its own, `https://aspa.ping6.it/as/AS8283`: it is the same page, already showing that AS, so it can be bookmarked or linked. Under each result, **Share and follow** has the links to that page, to an **Atom feed** of its changes (its own ASPA, and the ASPAs of others that add or drop it as a provider, so a provider can follow who starts to name it) and to the **JSON** of the AS, and **Add the badge to your site** gives a small image, with Markdown and HTML to paste, that says how many providers the AS has authorized.
 
-The API page (<https://aspa.ping6.it/api.html>) describes the JSON, the badge, the feed and the subscriptions, and there is an OpenAPI description at <https://aspa.ping6.it/api/openapi.json>. The per-AS files are rebuilt every 15 minutes from the same data as the page, so a change can take up to half an hour to appear there.
+The API page (<https://aspa.ping6.it/api.html>) describes the JSON, the badge, the feed and the subscriptions, and has the **download of the whole list** of ASPAs as CSV or JSON (for one RIR or all; also `/api/v1/aspas.csv` and `/api/v1/aspas.json`), and there is an OpenAPI description at <https://aspa.ping6.it/api/openapi.json>. The per-AS files are rebuilt every 15 minutes from the same data as the page, so a change can take up to half an hour to appear there.
 
 ## Notifications by e-mail and webhook
 
