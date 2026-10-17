@@ -89,13 +89,15 @@ Limits: repeated ASes (prepending) are removed before checking; paths with an AS
 
 ## Checking the routes seen in BGP
 
-![The routes seen in BGP for AS8283, checked against the ASPAs](uploads/ec9e474211dad2dc5d5508cabebef31c/routes-dark.jpg)
+![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/7e828d8896a7438397bf36f7dccc6690/routes-dark.jpg)
 
 The **Check the routes seen in BGP** box takes a prefix (`193.0.0.0/21`) or an AS number (`AS3333`), fetches the routes that the [RIPE RIS](https://ris.ripe.net/) route collectors see right now and applies the ASPA verification to every distinct AS path. For an AS the routes are the ones it originates.
 
 The result is a count of valid, unknown and invalid routes and a table of the distinct paths, invalid first, with the reason (the valley, or the ASes that publish no ASPA) and a *details* button that opens the hop-by-hop check of that path right under the row (*hide details* closes it), with a link to open it in the AS path check. The **downstream** procedure is used, because most of the networks that feed a route collector send it their full table, as a provider does to a customer, and that includes routes they learned from their own providers (the upstream procedure would wrongly call those leaks). A path is invalid when it contains a valley: the climb from the origin and the descent from the neighbour do not meet. Paths with an AS_SET are left out. An AS that originates thousands of prefixes can have an answer too large to load: check one of its prefixes instead.
 
-**Privacy.** Unlike the AS path check, this box does send what you type, the prefix or the AS number, to [RIPEstat](https://stat.ripe.net/) in your browser, and receives the routes from there; the page's own server does not see it. The address `https://aspa.ping6.it/#routes=AS3333` opens the page with that check.
+Above the paths, **Origin validation (ROAs)** checks every distinct prefix and origin of the routes against the ROAs that the validator has validated, the way a router does route origin validation: *valid* (a ROA matches the origin and the length), *not found* (no ROA covers the prefix) or *invalid* (a ROA covers it but for another AS, or the prefix is longer than the ROA allows). The invalid ones are listed with the reason. At most 200 prefix and origin pairs are checked each time; the line above the tiles says when there are more. The ROA tells whether the origin is authorized for the prefix, the ASPA whether the path to it makes sense.
+
+**Privacy.** Unlike the AS path check, this box does send what you type, the prefix or the AS number, to [RIPEstat](https://stat.ripe.net/) in your browser, and receives the routes from there; the page's own server does not see it. The ROA checks are asked of this site (which asks the validator), one request per prefix and origin; they are not sent to anyone else. The address `https://aspa.ping6.it/#routes=AS3333` opens the page with that check.
 
 ## Recent changes and the history of an AS
 
@@ -121,6 +123,24 @@ The **ASPA quality** section runs checks on every ASPA listed on the page and sh
 The checks that need to know which ASes appear in BGP use a list refreshed every day (`visibility.json`, from the RIPEstat call *ris-asns*) and are left out when it cannot be loaded. A finding is a reason to look, not a verdict: a mutual pair may be intentional, and an AS can be absent from the collectors for good reasons.
 
 In **Check the routes seen in BGP**, a table of the **neighbours** of the origin lists the AS right before the origin in each path, how many routes go through it, whether the origin's ASPA lists it, and how many of those routes are valid, unknown or invalid; it also shows the providers that are listed but not seen. A neighbour that is a peer or a customer is not meant to be in an ASPA, so *not listed* is a gap only for a neighbour that is a provider; the invalid routes through not-listed neighbours are the ones to look at first.
+
+## Sharing, badges, feeds and the API
+
+![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/efc45398f770a995f81e4a41a18c6b89/share-light.jpg)
+
+Every AS has a page of its own, `https://aspa.ping6.it/as/AS8283`: it is the same page, already showing that AS, so it can be bookmarked or linked. Under each result, **Share and follow** has the links to that page, to an **Atom feed** of its changes (its own ASPA, and the ASPAs of others that add or drop it as a provider, so a provider can follow who starts to name it) and to the **JSON** of the AS, and **Add the badge to your site** gives a small image, with Markdown and HTML to paste, that says how many providers the AS has authorized.
+
+The API page (<https://aspa.ping6.it/api.html>) describes the JSON, the badge, the feed and the subscriptions, and there is an OpenAPI description at <https://aspa.ping6.it/api/openapi.json>. The per-AS files are rebuilt every 15 minutes from the same data as the page, so a change can take up to half an hour to appear there.
+
+## Notifications by e-mail and webhook
+
+**Get notified by e-mail or webhook** subscribes you to one AS. You receive a message when its own ASPA appears, changes or disappears, and when another ASPA adds or drops it as a provider (the same events as its feed). The validator is checked every ten minutes, and a change is announced only when two checks in a row show it, so that a repository that is unreachable for a moment does not cause a false alarm.
+
+- **E-mail.** Type your address. A message with a link comes to it; nothing is sent until you open the link and press the button. Every notification has a link to stop, and a `List-Unsubscribe` header that mail programs show as an unsubscribe button. The messages come from `notifications@aspa.ping6.it`, are signed with DKIM and are plain text. If they land in the spam folder, mark them as not spam.
+- **Webhook.** Give an `https` address with a public host name (port 443 or 8443; not an IP address, not a private network). The service first sends a `verification` request with a random `challenge`, and the address must answer with a 2xx status and repeat the challenge in the body; only then the subscription is active, and the **secret** is shown once. Each delivery is a JSON `POST` signed in the `X-ASPA-Signature` header (HMAC-SHA256 of the timestamp, a dot and the body, with the secret); the format is on the API page. A webhook that fails five deliveries in a row is switched off.
+- **What is kept.** The address (or the webhook address and its secret), the AS and the dates of subscription and of the last notification, for as long as the subscription lasts. A request that is never confirmed is deleted after two days. Visitor addresses are not stored: they are only counted in memory to limit abuse, a few requests an hour. Nothing is used for anything else or given to anyone; stopping deletes the record.
+
+This is a research service run without guarantees: a notification may be late or, if a mail server rejects the message, lost.
 
 ## Links and keyboard use
 
