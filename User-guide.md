@@ -124,6 +124,31 @@ The checks that need to know which ASes appear in BGP use a list refreshed every
 
 In **Check the routes seen in BGP**, a table of the **neighbours** of the origin lists the AS right before the origin in each path, how many routes go through it, whether the origin's ASPA lists it, and how many of those routes are valid, unknown or invalid; it also shows the providers that are listed but not seen. A neighbour that is a peer or a customer is not meant to be in an ASPA, so *not listed* is a gap only for a neighbour that is a provider; the invalid routes through not-listed neighbours are the ones to look at first.
 
+## Adoption
+
+![The adoption page: the largest transit networks without an ASPA](uploads/c9b4e1b08b8265c750bfdcd5dc8033c0/adoption-dark.jpg)
+
+The adoption page (<https://aspa.ping6.it/adoption.html>) answers who has an ASPA and who has not. The base is the set of networks (ASes) that the RIPE RIS collectors see in BGP; *coverage* is the share of them with a valid ASPA. It is shown:
+
+- **by size of the network**, from the *customer cone*: the networks that one reaches through its customers, counting those of its customers' customers and so on, taken from the [CAIDA AS Relationships dataset](https://www.caida.org/catalog/datasets/as-relationships/). A network with no customers is a *stub*. The cone is inferred from observed routes, so it is an estimate and tends to be generous for large networks;
+- **by RIR**, the registry where the AS number was registered (from the delegation files of the five RIRs), which is not always the trust anchor that holds the ASPA;
+- **by country**, the country recorded in those files: where the number was registered, not necessarily where the network operates. Only countries with a minimum number of networks are listed by default, because a percentage of a handful of networks says little;
+- **the 100 largest networks** by cone, each with its ASPA state, and a switch to show only those without one.
+
+The numbers are rebuilt once a day and available as JSON at `/api/v1/adoption.json`. ASPAs of networks that the collectors do not see are not counted.
+
+## Writing your ASPA
+
+![The examples page: a checker that reviews a list of providers](uploads/1c732bcc290daebb6da0cb61601b251e/examples-light.jpg)
+
+The examples page (<https://aspa.ping6.it/examples.html>) explains what to put in an ASPA (list every provider, backups included; list providers only, never peers, customers or an exchange point) with five cases, the common mistakes and a checker: type your AS number and the providers you intend to list, and it points out contradictions (AS0 with other providers, an AS as its own provider, private numbers) and compares your list with the ASPA that is published now. Nothing is sent anywhere except a request to this site for the published ASPA.
+
+## Status
+
+![The status page: each part of the service with its state](uploads/ad285ebcf303512bfd70db07d10c0955/status-light.jpg)
+
+The status page (<https://aspa.ping6.it/status.html>, also linked in the footer) shows when each part was last updated: the validator, the per-AS files of the API, the daily history, the BGP visibility file used by the quality checks, the adoption numbers and the notification service. A part is *late* when it is older than expected and *down* when it is much older or does not answer. The page checks from your browser, so it shows what you would get, and refreshes every minute.
+
 ## Sharing, badges, feeds and the API
 
 ![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/efc45398f770a995f81e4a41a18c6b89/share-light.jpg)
