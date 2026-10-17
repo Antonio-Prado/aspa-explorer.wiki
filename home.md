@@ -4,7 +4,7 @@
 
 Explore, check and follow the validated **ASPA** (Autonomous System Provider Authorization) objects of the RPKI, as seen by a [Routinator](https://github.com/NLnetLabs/routinator) validator: lookups, AS path and route checks, statistics, feeds, badges, an API and notifications.
 
-**Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **Validator:** <https://rpki.ping6.it/>
+**Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **API:** <https://aspa.ping6.it/api.html> · **Statistics:** <https://aspa.ping6.it/statistics.html> · **Status:** <https://aspa.ping6.it/status.html> · **Validator:** <https://rpki.ping6.it/>
 
 ![Looking up AS680, with its history and the AS path check below](uploads/40d007b38192216c5f9ff38e5c6554d7/lookup-light.jpg)
 
@@ -18,16 +18,28 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 ## At a glance
 
-- Look up any AS: its own ASPA and every ASPA that names it as a provider.
+**Look up and check**
+
+- Look up any AS: its own ASPA, every ASPA that names it as a provider, its history and the quality findings; every AS has a page of its own.
 - Check an AS path against the ASPA verification procedure, hop by hop, with the reason for a Valid, Unknown or Invalid verdict.
-- Check the routes that the RIPE RIS collectors see for a prefix or an AS: the prefixes against the ROAs (valid, not found, invalid) and the AS paths against the ASPAs (valid, unknown, invalid), with the paths that have a valley.
-- Overview tiles (with the coverage of the ASes seen in BGP) and charts, among them the adoption of ASPA over time, with download of the daily data.
-- Recent changes, an Atom feed of them and the history of one AS.
-- ASPA quality: checks that point at likely mistakes in the ASPAs (contradictions, private AS numbers, mutual providers, providers no collector sees, expiring objects), and the neighbours of an origin compared with its ASPA.
-- A page, a badge and an Atom feed for every AS, a public JSON API with an OpenAPI description, and notifications by e-mail or signed webhook.
-- A statistics page (the charts of the ASPAs, and the adoption by size of the network, RIR and country, with the largest transit networks without an ASPA), a status page with the freshness of each piece of data, and an examples page with a checker for the list of providers of your own network.
-- The whole list of ASPAs as a CSV or JSON download, for one RIR or all.
-- English interface and guide, light and dark themes, keyboard operable.
+- Check the routes that the RIPE RIS collectors see for a prefix or an AS: the prefixes against the ROAs, the AS paths against the ASPAs, the route leaks (valleys) that the ASPAs prove, which neighbours look like providers of the origin, and the possible tromboning of its domestic routes.
+- Write your own ASPA with the examples page and its checker.
+
+**Follow**
+
+- Recent changes, an Atom feed of them and the history of one AS; a feed and a badge for every AS.
+- Notifications by e-mail or signed webhook.
+
+**Numbers**
+
+- Overview tiles; a statistics page with the charts of the ASPAs (over time, by RIR, providers per ASPA, most-named providers) and the adoption by size of the network, RIR and country, with the largest transit networks without an ASPA.
+- ASPA quality: checks that point at likely mistakes in the ASPAs (contradictions, private AS numbers, mutual providers, providers no collector sees, expiring objects).
+- A status page, and a dot in the menu, with the freshness of each piece of data.
+- The whole list of ASPAs as a CSV or JSON download, for one RIR or all, and a public JSON API with an OpenAPI description.
+
+**The project**
+
+- English interface and guide, light and dark themes, keyboard operable (tabs included).
 - Plain code: a static page with no build step and small Node.js services with no packages; no cookies.
 
 ![Statistics in the dark theme: ASPAs over time, stacked by RIR](uploads/55fad59d12d65519cf7dfd5bb1a9db78/statistics-dark.jpg)
@@ -39,6 +51,8 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 ![The ASPA quality section: errors, warnings and notes](uploads/3cb27dc8f5444bf9598d5ff810194462/quality-dark.jpg)
 
 ![Adoption: the largest transit networks without an ASPA](uploads/c9b4e1b08b8265c750bfdcd5dc8033c0/adoption-dark.jpg)
+
+![The neighbours of AS12779: which are in its ASPA and which look like its providers](uploads/a044946af06dad2a097e1dc922778137/evidence-dark.jpg)
 
 ![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/efc45398f770a995f81e4a41a18c6b89/share-light.jpg)
 
