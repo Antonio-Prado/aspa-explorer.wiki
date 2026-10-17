@@ -22,7 +22,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 - Look up any AS: its own ASPA, every ASPA that names it as a provider, its history and the quality findings; every AS has a page of its own.
 - Check an AS path against the ASPA verification procedure, hop by hop, with the reason for a Valid, Unknown or Invalid verdict.
-- Check the routes that the RIPE RIS collectors see for a prefix or an AS: the prefixes against the ROAs, the AS paths against the ASPAs, the route leaks (valleys) that the ASPAs prove, which neighbours look like providers of the origin, and the possible tromboning of its domestic routes.
+- Check the routes that the RIPE RIS collectors see for a prefix or an AS: the prefixes against the ROAs, the AS paths against the ASPAs, the route leaks (valleys) that the ASPAs prove, which neighbours look like providers of the origin, and the tromboning, measured with a traceroute from twelve probes in its country.
 - Write your own ASPA with the examples page and its checker.
 
 **Follow**
