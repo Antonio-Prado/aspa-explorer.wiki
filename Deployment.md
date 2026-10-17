@@ -72,6 +72,8 @@ The same run writes `asn-registry.json` next to it: the country and registry of 
 node scripts/build-leaks.mjs /var/db/aspa-gen/leaks.json
 ```
 
+`leaks.json` also has, for each collector, the routes it reads, the invalid ones, its feeder networks, the places of valley it sees and the places that only it sees (`collectors`), and the same places told apart by who sees them, RIS only, both or RouteViews only (`comparison`). The statistics page draws them.
+
 Besides `leaks.json`, the same run writes `leaks-by-as.json` (the places of valley that involve each AS, seen by at least three feeders), `leaks-history.json` (one row of totals a day) and `leaks-days/YYYYMMDD.json` (the by-AS file of each of the last 60 days); nginx serves them as `/api/v1/leaks-by-as.json`, `/api/v1/leaks-history.json` and `/api/v1/leaks-by-as/YYYYMMDD.json` (see `deploy/nginx/aspa.conf`).
 
 The history of the leaks can be filled in backwards: `node scripts/build-leaks.mjs OUT_FILE CACHE --day=YYYYMMDD` rebuilds one past day (the table dumps of 00:00 UTC of that day, the ASPAs as they were that day, replayed from `events.json` of the history branch, and today's relationships) and writes only the by-AS file and the history line of that day; `scripts/backfill-leaks.sh DAYS OUT_FILE [CACHE]` does it for each of the last days that has no file yet (`FORCE=1` builds again the days that already have one, after a change of the collectors). It takes about ten minutes a day and removes each dump after reading it.
