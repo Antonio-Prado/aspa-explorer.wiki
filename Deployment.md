@@ -66,13 +66,15 @@ The same run writes `asn-registry.json` next to it: the country and registry of 
 
 ## The route-leak and validator builders
 
-`scripts/build-leaks.mjs` reads the MRT table dumps of the RIPE RIS collectors (`LEAKS_COLLECTORS`, default `rrc00,rrc01,rrc03`; about 75 seconds and 340 MB of memory per collector) with the stream reader `scripts/mrt.mjs`, and the CAIDA relationships from the adoption cache. Run it once a day after the adoption builder, with `site/verify.js` next to `scripts/`:
+`scripts/build-leaks.mjs` reads the MRT table dumps of the RIPE RIS collectors (`LEAKS_COLLECTORS`, default `rrc00,rrc01,rrc03,rrc04,rrc10,rrc11,rrc12,rrc15,rrc19,rrc23`: about 10 minutes and 2 GB of downloads in all) with the stream reader `scripts/mrt.mjs`, and the CAIDA relationships from the adoption cache. Run it once a day after the adoption builder, with `site/verify.js` next to `scripts/`:
 
 ```
 node scripts/build-leaks.mjs /var/db/aspa-gen/leaks.json
 ```
 
 Besides `leaks.json`, the same run writes `leaks-by-as.json` (the places of valley that involve each AS, seen by at least three feeders), `leaks-history.json` (one row of totals a day) and `leaks-days/YYYYMMDD.json` (the by-AS file of each of the last 60 days); nginx serves them as `/api/v1/leaks-by-as.json`, `/api/v1/leaks-history.json` and `/api/v1/leaks-by-as/YYYYMMDD.json` (see `deploy/nginx/aspa.conf`).
+
+The history of the leaks can be filled in backwards: `node scripts/build-leaks.mjs OUT_FILE CACHE --day=YYYYMMDD` rebuilds one past day (the table dumps of 00:00 UTC of that day, the ASPAs as they were that day, replayed from `events.json` of the history branch, and today's relationships) and writes only the by-AS file and the history line of that day; `scripts/backfill-leaks.sh DAYS OUT_FILE [CACHE]` does it for each of the last days that has no file yet. It takes about ten minutes a day and removes each dump after reading it.
 
 `scripts/build-validators.mjs` fetches the ASPAs from the validator and from the JSON exports of rpki-client and compares them; run it every hour:
 

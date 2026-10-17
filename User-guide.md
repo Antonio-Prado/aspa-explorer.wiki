@@ -163,11 +163,11 @@ The statistics page (<https://aspa.ping6.it/statistics.html>, formerly the adopt
 
 ![Route leaks today](uploads/cec00fadb4ec6a0b6b546f7d98aead5e/leaks-dark.jpg)
 
-**Route leaks today.** Every route of three RIPE RIS collectors (rrc00, rrc01 and rrc03; some 137 million routes in the table dumps, read once a day) is checked with the downstream ASPA verification. Places of valley are grouped by the two ASes it lies between, and told apart: a *possible leak* when the first AS after the climb is a peer or a customer of the one before it (CAIDA relationships), a *gap in an ASPA* when it is a provider, which most likely means an ASPA that forgets a real provider. Available as `/api/v1/leaks.json`.
+**Route leaks today.** Every route of ten RIPE RIS collectors (rrc00, 01, 03, 04, 10, 11, 12, 15, 19 and 23, in Europe, North and South America, Africa and Asia; some 260 million routes in the table dumps, read once a day) is checked with the downstream ASPA verification. Places of valley are grouped by the two ASes it lies between, and told apart: a *possible leak* when the first AS after the climb is a peer or a customer of the one before it (CAIDA relationships), a *gap in an ASPA* when it is a provider, which most likely means an ASPA that forgets a real provider. Available as `/api/v1/leaks.json`.
 
 ![Validators compared](uploads/d9651517f6f4b048d7eb485bcc5d6116/validators-dark.jpg)
 
-**Over time** is the chart of the places of possible leak and of gap, one point a day (`/api/v1/leaks-history.json`). It started on 17 October 2026, so it is short at first. A change can come from the routes, from the ASPAs published that day or from the relationships dataset.
+**Over time** is the chart of the places of possible leak and of gap, one point a day (`/api/v1/leaks-history.json`). It is one point a day since 17 October 2026; the days before were rebuilt afterwards from the table dumps of 00:00 UTC of each day, with the ASPAs as they were that day (replayed from the history of changes) and the relationships dataset of today, and a day that could not be rebuilt is missing. A change can come from the routes, from the ASPAs published that day or from the relationships dataset.
 
 **Validators compared.** The ASPAs of this site's Routinator, of rpki-client (the console of the project) and of the rpki-client that Cloudflare runs, side by side: how many customers have the same providers in all of them, and the ones that differ, with the providers each validator has. Rebuilt every hour, as `/api/v1/validators.json`.
 
