@@ -89,6 +89,12 @@ The result is a count of valid, unknown and invalid routes and a table of the di
 
 Above the paths, **Origin validation (ROAs)** checks every distinct prefix and origin of the routes against the ROAs that the validator has validated, the way a router does route origin validation: *valid* (a ROA matches the origin and the length), *not found* (no ROA covers the prefix) or *invalid* (a ROA covers it but for another AS, or the prefix is longer than the ROA allows). The invalid ones are listed with the reason. At most 200 prefix and origin pairs are checked each time; the line above the tiles says when there are more. The ROA tells whether the origin is authorized for the prefix, the ASPA whether the path to it makes sense.
 
+Under the paths, the **neighbours of the origin** table has an **Evidence** column that says which of them look like providers of the origin, judged from the routes themselves.
+
+![The neighbours of AS12779 with the evidence column](uploads/49666a93eee32f65c1769b2446c38268/evidence-dark.jpg)
+
+A neighbour counts as a provider when the route of the origin passes through it up to a Tier-1 network (the clique of the CAIDA relationships, which changes rarely): a peer, or a provider that is not asked to carry the route upwards, passes upwards only the routes that it learned from its customers, so a route that reaches a Tier-1 through a neighbour means that the origin is that neighbour's customer. A Tier-1 next to the origin is not a provider by position alone (Tier-1 networks peer with some others): it needs another Tier-1 on its left. Paths of two ASes say nothing, because the left AS is only the network that feeds the collector, and exchange-point ASes are left out of the paths. *Provider* means seen by at least three feeders and on at least a fifth of the informative paths; *weak* means seen, but by fewer feeders or on a smaller share (a route leak can fake a little of it). **No evidence is not proof of a peer**: the collectors see only part of the Internet. When the ASPA of the origin does not list a neighbour with strong evidence, the page says so. The routes are the last table dump of the collectors, up to eight hours old.
+
 **Privacy.** Unlike the AS path check, this box does send what you type, the prefix or the AS number, to [RIPEstat](https://stat.ripe.net/) in your browser, and receives the routes from there; the page's own server does not see it. The ROA checks are asked of this site (which asks the validator), one request per prefix and origin; they are not sent to anyone else. The address `https://aspa.ping6.it/#routes=AS3333` opens the page with that check.
 
 ## Recent changes and the history of an AS
@@ -139,7 +145,7 @@ The examples page (<https://aspa.ping6.it/examples.html>) explains what to put i
 
 ![The status page: each part of the service with its state](uploads/ad285ebcf303512bfd70db07d10c0955/status-light.jpg)
 
-The status page (<https://aspa.ping6.it/status.html>, the last item of the menu at the top) shows when each part was last updated: the validator, the per-AS files of the API, the daily history, the BGP visibility file used by the quality checks, the adoption numbers and the notification service. A part is *late* when it is older than expected and *down* when it is much older or does not answer. The page checks from your browser, so it shows what you would get, and refreshes every minute.
+The status page (<https://aspa.ping6.it/status.html>, the last item of the menu at the top) shows when each part was last updated: the validator, the per-AS files of the API, the daily history, the BGP visibility file used by the quality checks, the adoption numbers and the notification service. A part is *late* when it is older than expected and *down* when it is much older or does not answer. The page checks from your browser, so it shows what you would get, and refreshes every minute. The same checks give the **dot next to Status in the menu** of every page: green when all the checks are green, red when all are red, orange otherwise (a late check counts as not green).
 
 ## Sharing, badges, feeds and the API
 
