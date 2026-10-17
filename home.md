@@ -2,7 +2,7 @@
 
 # ASPA Explorer
 
-Browse the validated **ASPA** (Autonomous System Provider Authorization) objects of the RPKI in the browser, as seen by a [Routinator](https://github.com/NLnetLabs/routinator) validator.
+Explore, check and follow the validated **ASPA** (Autonomous System Provider Authorization) objects of the RPKI, as seen by a [Routinator](https://github.com/NLnetLabs/routinator) validator: lookups, AS path and route checks, statistics, feeds, badges, an API and notifications.
 
 **Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **Validator:** <https://rpki.ping6.it/>
 
@@ -28,7 +28,7 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 - A statistics page (the charts of the ASPAs, and the adoption by size of the network, RIR and country, with the largest transit networks without an ASPA), a status page with the freshness of each piece of data, and an examples page with a checker for the list of providers of your own network.
 - The whole list of ASPAs as a CSV or JSON download, for one RIR or all.
 - English interface and guide, light and dark themes, keyboard operable.
-- A static page: no build step, no dependencies, no cookies.
+- Plain code: a static page with no build step and small Node.js services with no packages; no cookies.
 
 ![Statistics in the dark theme: ASPAs over time, stacked by RIR](uploads/55fad59d12d65519cf7dfd5bb1a9db78/statistics-dark.jpg)
 
