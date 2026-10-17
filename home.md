@@ -26,7 +26,7 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 - ASPA quality: checks that point at likely mistakes in the ASPAs (contradictions, private AS numbers, mutual providers, providers no collector sees, expiring objects), and the neighbours of an origin compared with its ASPA.
 - A page, a badge and an Atom feed for every AS, a public JSON API with an OpenAPI description, and notifications by e-mail or signed webhook.
 - A statistics page (the charts of the ASPAs, and the adoption by size of the network, RIR and country, with the largest transit networks without an ASPA), a status page with the freshness of each piece of data, and an examples page with a checker for the list of providers of your own network.
-- A filterable table of all ASPAs.
+- The whole list of ASPAs as a CSV or JSON download, for one RIR or all.
 - English interface and guide, light and dark themes, keyboard operable.
 - A static page: no build step, no dependencies, no cookies.
 
