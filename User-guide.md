@@ -163,7 +163,7 @@ The statistics page (<https://aspa.ping6.it/statistics.html>, formerly the adopt
 
 ![Route leaks today](uploads/cec00fadb4ec6a0b6b546f7d98aead5e/leaks-dark.jpg)
 
-**Route leaks today.** Every route of ten RIPE RIS collectors (rrc00, 01, 03, 04, 10, 11, 12, 15, 19 and 23, in Europe, North and South America, Africa and Asia; some 260 million routes in the table dumps, read once a day) is checked with the downstream ASPA verification. Places of valley are grouped by the two ASes it lies between, and told apart: a *possible leak* when the first AS after the climb is a peer or a customer of the one before it (CAIDA relationships), a *gap in an ASPA* when it is a provider, which most likely means an ASPA that forgets a real provider. Available as `/api/v1/leaks.json`.
+**Route leaks today.** Every route of 18 collectors (ten of RIPE RIS: rrc00, 01, 03, 04, 10, 11, 12, 15, 19 and 23; eight of RouteViews, the other large collection project, with other peers: Oregon, route-views3 and 4, Singapore, Johannesburg, Sao Paulo, Sydney and Equinix; several hundred million routes in the table dumps, read once a day) is checked with the downstream ASPA verification. Places of valley are grouped by the two ASes it lies between, and told apart: a *possible leak* when the first AS after the climb is a peer or a customer of the one before it (CAIDA relationships), a *gap in an ASPA* when it is a provider, which most likely means an ASPA that forgets a real provider. Available as `/api/v1/leaks.json`.
 
 ![Validators compared](uploads/d9651517f6f4b048d7eb485bcc5d6116/validators-dark.jpg)
 
