@@ -103,7 +103,7 @@ When the ASPAs prove a path wrong, a **Route leaks (valleys) seen now** table gr
 
 For an AS, **A starting point for the ASPA** follows the neighbours table: the providers with strong evidence are proposed (the ones the ASPA already lists stay, whether the routes show them or not, because a backup provider is invisible), the neighbours with weak evidence are only a lead to check by hand, and a field with the list is ready to copy. It is a proposal from what the collectors see, not a verdict: only the holder of the AS knows its upstreams. Check it with the checker of the examples page and publish it as that page explains.
 
-![Tromboning of AS41327, measured from twelve probes in Italy](uploads/3e06bfcca3497e8b6b5430310dd90e69/tromboning-dark.jpg)
+![Tromboning of AS41327: the result, and a row for each of twelve probes in Italy](uploads/ad5e33b65ad1fa0e8233fb80c020d40d/tromboning-dark.jpg)
 
 Under the paths, **Tromboning** measures it. In the literature (Edmundson, Ensafi, Feamster and Rexford at Princeton, after Obar and Clement) a route trombones when it starts and ends in the same country but goes far away on the way, which they measure with traceroutes; it is a matter of geography and delay, and it has nothing to do with valleys: a perfectly valid path can trombone. BGP cannot tell it, and the country where an AS is registered is not where it works, so the page does not guess: the country of the AS only chooses where the probes are, and the measurement below tells.
 
