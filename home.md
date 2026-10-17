@@ -6,7 +6,7 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 
 **Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **Validator:** <https://rpki.ping6.it/>
 
-![Looking up AS680, with its history and the AS path check below](uploads/8d818a6b8615e85d029cd953d193976a/lookup-light.jpg)
+![Looking up AS680, with its history and the AS path check below](uploads/40d007b38192216c5f9ff38e5c6554d7/lookup-light.jpg)
 
 ## In this wiki
 
@@ -30,13 +30,13 @@ Browse the validated **ASPA** (Autonomous System Provider Authorization) objects
 - English interface and guide, light and dark themes, keyboard operable.
 - A static page: no build step, no dependencies, no cookies.
 
-![Overview in the dark theme](uploads/0e06694678833b6ef75fc9ec340cce35/overview-dark.jpg)
+![Overview in the dark theme](uploads/cbacb58c30b58352685642e1d325195e/overview-dark.jpg)
 
-![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ce24124bd1d980f2ae2bdeff1d849086/pathcheck-dark.jpg)
+![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ed4ec66ad8c687c448a2b4dca28e2d84/pathcheck-dark.jpg)
 
-![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/7e828d8896a7438397bf36f7dccc6690/routes-dark.jpg)
+![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/023a55e5270dcb3e6f02f25d71eee49e/routes-dark.jpg)
 
-![The ASPA quality section: errors, warnings and notes](uploads/a6365a308d04b5f233f911e2f1f68bde/quality-dark.jpg)
+![The ASPA quality section: errors, warnings and notes](uploads/3cb27dc8f5444bf9598d5ff810194462/quality-dark.jpg)
 
 ![Adoption: the largest transit networks without an ASPA](uploads/c9b4e1b08b8265c750bfdcd5dc8033c0/adoption-dark.jpg)
 
