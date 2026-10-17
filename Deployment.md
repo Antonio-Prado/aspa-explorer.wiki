@@ -3,10 +3,10 @@
 ASPA Explorer is a static page plus an nginx configuration that proxies two endpoints of a Routinator validator. Nothing else is needed on the server for the page itself; the per-AS API, badges and feeds need a small job, and the optional notifications a small service (see below).
 
 ## Requirements
-
 - nginx (any recent version; HTTP/2 and TLS 1.2+ as configured).
-- A Routinator instance whose HTTP(S) port is reachable from the web server, exposing `/jsonext` and `/api/v1/status`.
+- A Routinator instance whose HTTP(S) port is reachable from the web server, exposing `/jsonext`, `/api/v1/status` and `/api/v1/validity`.
 - A TLS certificate for the host name (for example from Let's Encrypt).
+- Optional pieces: Node.js 18 or later for the builders of the API and of the adoption numbers (and `bunzip2` for the latter), Node.js 22 or later for the notifier, which uses the built-in `node:sqlite`, and an outgoing port 25 or an SMTP relay for its mail.
 
 ## Steps
 
@@ -21,7 +21,8 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
    ```
    sh scripts/build-info.sh > build.json
    ```
-4. **Test and reload:** `nginx -t && nginx -s reload`.
+4. **Add the optional pieces** you want, described below: [the per-AS API, badges and feeds](#the-per-as-api-badges-and-feeds), [the adoption numbers](#the-adoption-numbers) and [the notifications](#notifications-optional). Without them the page works, and the endpoints that depend on them answer with an empty or generic reply.
+5. **Test and reload:** `nginx -t && nginx -s reload`.
 
 ## What the nginx configuration does
 
@@ -34,11 +35,13 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
 | `/as/AS3333` | the same `index.html`: the page reads the AS number from the address |
 | `/api/v1/as/<n>`, `/badge/AS<n>.svg`, `/feed/AS<n>.atom` | files built by `scripts/build-api.mjs` in a directory that nginx serves (`/var/db/aspa-gen/current` in the example); an AS without files gets a generic answer (JSON with no ASPA, a *none* badge, an empty feed) |
 | `/data/validity/AS<n>/<prefix>` | proxies Routinator's `/api/v1/validity/...` for the origin validation of the routes box |
-| `/api/v1/adoption.json` | the adoption numbers, a file built once a day (`alias` to `/var/db/aspa-gen/adoption.json` in the example) |
+| `/api/v1/aspas.json`, `/api/v1/aspas.csv`, `/api/v1/meta.json` | the whole list of ASPAs and when the files were built, from the same directory as the per-AS files |
+| `/api/v1/adoption.json`, `/api/v1/asn-registry.json` | the adoption numbers and the country and registry of every AS seen in BGP, files built once a day (`alias` to `/var/db/aspa-gen/` in the example) |
+| `/adoption.html` | a permanent redirect to `/statistics.html`, the name of the page before it also held the charts |
 | `/api/v1/subscriptions…` | proxies the notifier on the loopback interface (4 KB bodies, 20 requests a minute per visitor) |
 | `/client-ip` | returns the visitor's address as JSON, for the footer (behind a proxy, see [below](#behind-a-reverse-proxy-or-a-cdn)) |
 
-The two data endpoints are cached for 2 minutes. The cache key is built on the rewritten URI, so parameters added by a client cannot bypass the cache. TLS to Routinator is verified. Security headers (Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`) come from `security-headers.conf`.
+The data endpoints (`/data/aspas.json`, `/data/status.json` and the validity check) are cached for 2 minutes. The cache key is built on the rewritten URI, so parameters added by a client cannot bypass the cache. TLS to Routinator is verified. Security headers (Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`) come from `security-headers.conf`.
 
 ## The per-AS API, badges and feeds
 
@@ -84,21 +87,24 @@ If the site, or the validator, sits behind a reverse proxy or a CDN, three thing
 
 1. Update `CHANGELOG.md` and `site/version.json` (they must match; CI checks it) and the `?v=` parameter on the asset links in the HTML pages.
 2. Commit and push to `main`; wait for the pipeline.
-3. Deploy the changed files and refresh `build.json`.
+3. Deploy the changed files and refresh `build.json`. If a script or a style changed, change its `?v=` too: a CDN in front of the site keeps assets by address and would keep serving the old file. Copy to the host the files that the builders and the notifier use.
 4. Tag `vX.Y.Z`, push the tag and create the release with the changelog entry as notes.
 
 ## Checks
-
-`make check` runs the same checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`), the nginx configuration test (with a throwaway certificate, on unprivileged ports), the version consistency check, a security lint of the browser code (ESLint rules that forbid `innerHTML`, `eval` and similar) and the unit tests of the ASPA path verification (`make test`). The pipeline also scans the whole git history for secrets with gitleaks (`make secrets`).
+`make check` runs the same checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`, every page), the nginx configuration test (with a throwaway certificate, on unprivileged ports), the version consistency check, a security lint of the browser code (ESLint rules that forbid `innerHTML`, `eval` and similar) and the unit tests (`make test`): the ASPA path verification, the API and adoption builders, the evidence and tromboning readings, the checks of the status page and the notifier. The pipeline also scans the whole git history for secrets with gitleaks (`make secrets`).
 
 ## Scheduled jobs
 
-Two jobs run only from pipeline schedules, on the runner of the host that serves the page. Pipeline schedules set the variable `SCHEDULE`; the same jobs can be started by hand from *Build > Pipelines > Run pipeline* with that variable.
+Three jobs run only from pipeline schedules, on the runner of the host that serves the page. Pipeline schedules set the variable `SCHEDULE`; the same jobs can be started by hand from *Build > Pipelines > Run pipeline* with that variable.
 
 | Job | When | What it does |
 |---|---|---|
 | `host-package-audit` (`SCHEDULE=audit`) | weekly, Monday 06:00 | Runs `pkg audit` on the host, base system included. It fails, and GitLab sends the pipeline-failure email, when an installed package has a known vulnerability for which the repository already offers a fix; vulnerabilities without a fix yet only produce a warning. |
 | `aspa-snapshot` (`SCHEDULE=snapshot`) | daily, 06:30 | Logs the number of ASPAs, provider ASes, the split per RIR and the coverage (the ASes seen by the RIPE RIS collectors that have an ASPA) as a run of the project's model experiment (*Analyze > Model experiments*), and in one commit on the protected `history` branch adds the day's row to `history.json`, the day's changes to `events.json` rebuilds `changes.atom` (the Atom feed) and writes `visibility.json` (the ASes of the ASPAs that the RIPE RIS collectors do not see, for the quality checks); the page reads them through the public mirror. The job needs a token that can write to the repository, which `MLFLOW_TOKEN` does. |
+
+| `mirror-wiki` (`SCHEDULE=wiki`) | daily, 06:50 | Copies the wiki of the internal project to the public mirror. It can be run at once by starting a pipeline with that variable. |
+
+**On the host, outside the CI.** Three things run on the server itself, as unprivileged users: the builder of the per-AS files (`scripts/build-api.mjs`, every 15 minutes, from `cron`), the builder of the adoption numbers and the AS registry (`scripts/build-adoption.mjs`, once a day, from `cron`) and the notifier (`notifier/main.mjs`, an `rc` service). After a change to a file that they use, copy it to the host (and restart the notifier).
 
 **Host setup for the audit.** `pkg audit` reads a vulnerability database that must be refreshed by root. `deploy/freebsd/pkg-audit-refresh` does it daily (cron file `deploy/freebsd/pkg-audit-refresh.cron`) and records the time of the last successful check; the job complains when that check is older than four days. Job logs are visible to project members only, because they list the packages installed on the host.
 
