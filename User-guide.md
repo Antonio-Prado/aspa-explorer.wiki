@@ -181,6 +181,12 @@ Under the title of the page, two small lines give the numbers of the project: ho
 
 The numbers are rebuilt once a day and available as JSON at `/api/v1/adoption.json`. ASPAs of networks that the collectors do not see are not counted.
 
+**From allocation to ASPA.** For each RIR, region and economy: the AS numbers allocated, advertised in BGP and with an ASPA, with the share each step keeps, and the figures per million Internet users (World Bank data); by year of allocation and width of the number; and the ASPAs that name AS numbers that no registry has allocated. File: `/api/v1/resources.json`.
+
+**Valid routes by address space, IPv6 against IPv4.** The verdicts of the routes of the 30 collectors weighted by the addresses they cover (IPv6 in /48s), by number of ASes in the path, and the two families side by side with the ratio IPv6 / IPv4. Most routes are unknown because most networks have no ASPA yet.
+
+**Invalid announcements, as they happen.** A sample of the RIPE RIS Live stream, checked with ASPA: the share of invalid announcements by hour for 14 days, the profile and the origins and prefixes with the most invalid announcements. File: `/api/v1/invalid.json`, updated every ten minutes.
+
 ## Writing your ASPA
 
 ![The examples page: a checker that reviews a list of providers](uploads/1c732bcc290daebb6da0cb61601b251e/examples-light.jpg)
