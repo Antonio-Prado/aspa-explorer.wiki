@@ -91,7 +91,7 @@ The same run writes `asn-registry.json` next to it: the country and registry of 
 node scripts/build-leaks.mjs /var/db/aspa-gen/leaks.json
 ```
 
-`leaks.json` also has, for each collector, the routes it reads, the invalid ones, its feeder networks, the places of valley it sees and the places that only it sees (`collectors`), and the same places told apart by who sees them, RIS only, both or RouteViews only (`comparison`). The statistics page draws them.
+Every route gets the verdict of the downstream procedure (`classify`, the same as `verify()` without the lists of hops): valid only when every hop is attested, unknown when some hop has no ASPA, invalid when the ramps do not meet. `leaks.json` has the `families` of IPv4 and IPv6 as well: routes and address span by verdict (IPv4 in addresses, IPv6 in /48s), origin ASes, average length of the path, and the same by number of ASes in the path. (Until 1.32.0 the routes without ASPA along the path were counted as valid.) `leaks.json` also has, for each collector, the routes it reads, the invalid ones, its feeder networks, the places of valley it sees and the places that only it sees (`collectors`), and the same places told apart by who sees them, RIS only, both or RouteViews only (`comparison`). The statistics page draws them.
 
 Besides `leaks.json`, the same run writes `leaks-by-as.json` (the places of valley that involve each AS, seen by at least three feeders), `leaks-history.json` (one row of totals a day) and `leaks-days/YYYYMMDD.json` (the by-AS file of each of the last 60 days); nginx serves them as `/api/v1/leaks-by-as.json`, `/api/v1/leaks-history.json` and `/api/v1/leaks-by-as/YYYYMMDD.json` (see `deploy/nginx/aspa.conf`).
 
@@ -116,6 +116,22 @@ node scripts/build-status.mjs /var/db/aspa-gen/status-history.json [BASE_URL]
 A sample is the time (seconds since the epoch) and one letter for each part, in the order of the `checks` list of the file: `o` (OK), `l` (late), `d` (down) or `-` (not checked). Samples older than 90 days are dropped; when the list of checks changes, the old letters are kept by the `id` of each check. A moment with no sample (the job did not run) is a gap in the chart, not a green cell. A period that was not measured can be declared in the file as `"assumed": {"from": ..., "to": ...}` (seconds); the page then says that the parts are taken as OK in it.
 
 nginx serves the file as `/api/v1/status-history.json` (see `deploy/nginx/aspa.conf`); the *Over time* chart of the status page reads it. If the file is missing, the chart says so and the rest of the page works.
+
+## The resources and the invalid announcements
+
+`scripts/build-resources.mjs` follows the AS numbers from the delegation files to the ASPAs: allocated, advertised in BGP (the ASes of RIPEstat, `ris-asns`) and with an ASPA, by RIR, region and economy, by year of allocation and width of the number, and the customers and providers of ASPAs that are not allocated. It reads the delegation files from the cache of the adoption builder and the World Bank open data (population, Internet users, regions; cached for 30 days; without them the figures per user are left out). Run it once a day after the adoption builder:
+
+```
+node scripts/build-resources.mjs /var/db/aspa-gen/resources.json /var/db/aspa-gen/cache
+```
+
+`scripts/watch-invalid.mjs` listens to the RIPE RIS Live stream for about nine minutes (`SECONDS`, the second argument), checks every announcement with the downstream verification and counts it by hour, origin AS and prefix; the days go in `invalid-days/YYYYMMDD.json` (kept 14 days) and the report of the last 14 days in `invalid.json`. Run it every ten minutes as an unprivileged user; it needs about a twentieth of a core for the whole stream (`WATCH_HOSTS` limits it to some collectors):
+
+```
+node scripts/watch-invalid.mjs /var/db/aspa-gen 540
+```
+
+nginx serves `resources.json` and `invalid.json` under `/api/v1/` (see `deploy/nginx/aspa.conf`). If a file is missing, its section of the statistics page says so and everything else works.
 
 ## Notifications (optional)
 
