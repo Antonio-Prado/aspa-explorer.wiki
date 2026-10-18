@@ -6,7 +6,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 **Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **API:** <https://aspa.ping6.it/api.html> · **Statistics:** <https://aspa.ping6.it/statistics.html> · **Status:** <https://aspa.ping6.it/status.html> · **Validator:** <https://rpki.ping6.it/>
 
-![Looking up AS680, with its history and the AS path check below](uploads/40d007b38192216c5f9ff38e5c6554d7/lookup-light.jpg)
+![Looking up AS680, with its history and the AS path check below](uploads/cc3d7df556b9a43c6536702605196577/lookup-light.jpg)
 
 ## In this wiki
 
@@ -44,7 +44,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 ![Statistics in the dark theme: ASPAs over time, stacked by RIR](uploads/28b14c59eef9404a48b716fe32156cae/statistics-dark.jpg)
 
-![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ed4ec66ad8c687c448a2b4dca28e2d84/pathcheck-dark.jpg)
+![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/e4ec369183b6534f9591ebd88e4e852c/pathcheck-dark.jpg)
 
 ![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/023a55e5270dcb3e6f02f25d71eee49e/routes-dark.jpg)
 
@@ -54,7 +54,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 ![The neighbours of AS12779: which are in its ASPA and which look like its providers](uploads/a044946af06dad2a097e1dc922778137/evidence-dark.jpg)
 
-![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/efc45398f770a995f81e4a41a18c6b89/share-light.jpg)
+![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/847e99b4f46b94ca458ca93160d18201/share-light.jpg)
 
 ## Project links
 
