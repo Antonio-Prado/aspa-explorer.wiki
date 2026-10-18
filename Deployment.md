@@ -44,6 +44,25 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
 
 The data endpoints (`/data/aspas.json`, `/data/status.json` and the validity check) are cached for 2 minutes. The cache key is built on the rewritten URI, so parameters added by a client cannot bypass the cache. TLS to Routinator is verified. Security headers (Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`) come from `security-headers.conf`.
 
+## The jobs at a glance
+
+The files that nginx serves for the API and the statistics are built by small Node.js jobs, each from its own sources; the sections below describe them. In a browser that allows it (GitLab does) each job in the diagram is a link to its section.
+
+```mermaid
+flowchart LR
+    R["Routinator"] --> BA["build-api<br>every 15 min"]
+    X1["RIS and RouteViews<br>table dumps"] -.-> BL["build-leaks<br>daily"]
+    X2["RIR files, CAIDA"] -.-> BAD["build-adoption<br>daily"]
+    X3["rpki-client<br>console, Cloudflare"] -.-> BV["build-validators<br>hourly"]
+    N["the public site"] -.-> BS["build-status<br>every 15 min"]
+    BA & BL & BAD & BV & BS --> F[("JSON files<br>served by nginx")]
+    click BA "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-per-as-api-badges-and-feeds"
+    click BAD "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-adoption-numbers"
+    click BL "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-route-leak-and-validator-builders"
+    click BV "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-route-leak-and-validator-builders"
+    click BS "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-status-history"
+```
+
 ## The per-AS API, badges and feeds
 
 `scripts/build-api.mjs` reads the validator's ASPAs (`ASPA_DATA`, by default `http://127.0.0.1:8080/data/aspas.json`, the local listener of the nginx configuration) and the `history` branch files (`events.json`, `visibility.json`), and writes one JSON file, one badge and one Atom feed for every AS that has, or ever had, an ASPA or is named as a provider. It builds into a new directory and switches a `current` symlink, so nginx never sees a half-written build; the last three builds are kept.
@@ -76,7 +95,7 @@ node scripts/build-leaks.mjs /var/db/aspa-gen/leaks.json
 
 Besides `leaks.json`, the same run writes `leaks-by-as.json` (the places of valley that involve each AS, seen by at least three feeders), `leaks-history.json` (one row of totals a day) and `leaks-days/YYYYMMDD.json` (the by-AS file of each of the last 60 days); nginx serves them as `/api/v1/leaks-by-as.json`, `/api/v1/leaks-history.json` and `/api/v1/leaks-by-as/YYYYMMDD.json` (see `deploy/nginx/aspa.conf`).
 
-The history of the leaks can be filled in backwards: `node scripts/build-leaks.mjs OUT_FILE CACHE --day=YYYYMMDD` rebuilds one past day (the table dumps of 00:00 UTC of that day, the ASPAs as they were that day, replayed from `events.json` of the history branch, and today's relationships) and writes only the by-AS file and the history line of that day; `scripts/backfill-leaks.sh DAYS OUT_FILE [CACHE]` does it for each of the last days that has no file yet (`FORCE=1` builds again the days that already have one, after a change of the collectors). It takes about ten minutes a day and removes each dump after reading it.
+The history of the leaks can be filled in backwards: `node scripts/build-leaks.mjs OUT_FILE CACHE --day=YYYYMMDD` rebuilds one past day (the table dumps of 00:00 UTC of that day, the ASPAs as they were that day, replayed from `events.json` of the history branch, and today's relationships) and writes only the by-AS file and the history line of that day; `scripts/backfill-leaks.sh DAYS OUT_FILE [CACHE]` does it for each of the last days that has no file yet (`FORCE=1` builds again the days that already have one, after a change of the collectors). It takes about ten minutes a day and removes each dump after reading it. A download that the archive cuts is tried again (four attempts, with growing pauses) before the run fails.
 
 `scripts/build-validators.mjs` fetches the ASPAs from the validator and from the JSON exports of rpki-client and compares them; run it every hour:
 
@@ -85,6 +104,18 @@ node scripts/build-validators.mjs /var/db/aspa-gen/validators.json
 ```
 
 If a file is missing, its Statistics section and its line on the Status page show an error and everything else works. The browser also connects to `stat.ripe.net`, `api.globalping.io` and `wss://ris-live.ripe.net` (the `connect-src` of the content security policy in `deploy/nginx/security-headers.conf`).
+
+## The status history
+
+`scripts/build-status.mjs` runs the checks of the status page (the same code, `site/status-checks.js`, which must be at `../site/status-checks.js` from the script) against the public site and adds one sample to a JSON file; run it every 15 minutes as an unprivileged user:
+
+```
+node scripts/build-status.mjs /var/db/aspa-gen/status-history.json [BASE_URL]
+```
+
+A sample is the time (seconds since the epoch) and one letter for each part, in the order of the `checks` list of the file: `o` (OK), `l` (late), `d` (down) or `-` (not checked). Samples older than 90 days are dropped; when the list of checks changes, the old letters are kept by the `id` of each check. A moment with no sample (the job did not run) is a gap in the chart, not a green cell. A period that was not measured can be declared in the file as `"assumed": {"from": ..., "to": ...}` (seconds); the page then says that the parts are taken as OK in it.
+
+nginx serves the file as `/api/v1/status-history.json` (see `deploy/nginx/aspa.conf`); the *Over time* chart of the status page reads it. If the file is missing, the chart says so and the rest of the page works.
 
 ## Notifications (optional)
 
@@ -97,6 +128,40 @@ The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes (and th
 5. **nginx.** The `/api/v1/subscriptions` location of `deploy/nginx/aspa.conf` forwards the visitor's address in `X-Real-IP`; the notifier trusts it only because it listens on the loopback interface.
 
 The settings are environment variables listed at the top of `notifier/main.mjs`: the database and key paths, the DKIM selector and domain, the sender and reply-to addresses, the site address, the data address and the polling interval. Webhooks are called only on `https` addresses whose host name resolves to public addresses (no address literals, no private or reserved ranges, no redirects, five seconds at most); the connection goes to the address that was checked. Limits: 10 subscription requests an hour per visitor, 20 subscriptions per address, 500 per AS, and a few hundred messages an hour overall; unconfirmed requests are deleted after two days, and a webhook that fails five deliveries in a row is switched off. The logs are in `/var/log/aspa-notify.log` and carry no addresses. `GET /api/v1/subscriptions/health` tells whether the last reads of the data worked; the status page uses it.
+
+A subscription and the announcement of a change, as a UML sequence diagram: the address is confirmed first, and a change is announced only when it is seen twice, so that a flap does not send mail.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor V as Visitor
+    participant B as :Browser
+    participant N as aspa.ping6.it :nginx
+    participant S as :notifier
+    participant R as rpki.ping6.it :Routinator
+
+    V->>B: choose an AS, an e-mail address or a webhook
+    B->>+N: POST /api/v1/subscriptions
+    N->>+S: the same request
+    alt e-mail
+        S-->>V: mail with a confirmation link (DKIM-signed)
+        V->>S: opens the link (the subscription becomes active)
+    else webhook
+        S->>V: POST verification with a random challenge
+        V-->>S: 2xx and the challenge in the body (the secret is shown once)
+    end
+    S-->>-N: answer
+    N-->>-B: answer
+
+    loop about every 10 minutes
+        S->>+R: read the ASPAs
+        R-->>-S: valid ASPA objects
+        S->>S: compare with the previous reading; a change seen twice is real
+        opt a change that concerns a subscribed AS
+            S-->>V: mail, or a webhook signed with HMAC-SHA256
+        end
+    end
+```
 
 ## Behind a reverse proxy or a CDN
 
