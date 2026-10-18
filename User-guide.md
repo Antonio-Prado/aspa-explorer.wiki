@@ -32,6 +32,14 @@ Long lists are cut after a few dozen chips; use **+N more** to expand them. Clic
 
 An `AS0 · no transit providers` chip is not a link. It is the way an AS declares that it has no transit providers, as networks at the top of the hierarchy do. In the wording of the IETF drafts it is an *AS0 ASPA*: "a statement by the registering AS that it has no transit providers" ([draft-ietf-sidrops-aspa-verification](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/), section 4), which the [ASPA profile](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/) allows only as the single element of the list (section 3.3). It does not say that the AS has no peers: it says that it buys transit from nobody.
 
+**Recent checks.** When you come back to an AS that you looked up before, a line at the top says what changed since then (providers added or dropped, an ASPA that appeared or went away, ASPAs that started or stopped naming it), and the list *Recent checks*, in the corner of the tools, shows the last twenty ASes and paths that you checked, each with what is different now. The list is kept in the local storage of your browser and nowhere else: nothing is sent to the site or to anybody, nobody else sees it, and *Clear the list* deletes it.
+
+![Looking up AS680 in the light theme, with Recent checks in the corner of the tools](uploads/fc674a39382e6186f44b427c6c0d52a7/lookup-light.jpg)
+
+**A quick look at any AS.** A click on the name of an AS, in a table, a list of providers or a path, opens a small window with what the site knows about it: whether it publishes an ASPA and with which providers, how many ASPAs name it as a provider, whether the route collectors see it, the findings on its ASPA and its last change, with a link to its page. The names in the window open the next one. <kbd>Escape</kbd> closes it; a click with <kbd>Ctrl</kbd>, <kbd>Cmd</kbd> or <kbd>Shift</kbd> goes straight to the page of the AS, as before. The window asks this site for one small file (`/api/v1/as/<number>`) and nothing else.
+
+![The quick look at AS3356: no ASPA, named as a provider by 196 ASPAs, seen in BGP](uploads/87b204d8474a3699aeba0bfc226e831a/peek-light.jpg)
+
 ## The overview
 
 ### The five tiles
@@ -81,9 +89,19 @@ For each pair of adjacent ASes the table shows whether the customer's ASPA lists
 
 Limits: repeated ASes (prepending) are removed before checking; paths with an AS_SET are not accepted (the procedure treats them as Invalid); the neighbour check and route-origin validation are not part of this tool; and the result reflects the validated ASPA snapshot shown on the page, not your own router's view. The procedure follows the IETF draft [BGP AS_PATH Verification Based on ASPA Objects](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/), which is still work in progress. A result can be shared with a link such as `https://aspa.ping6.it/#path=3356+680&from=up`.
 
+**Many paths at once.** Under the form, *Check many paths at once* takes one path on each line (for example the paths of a `show bgp` printed by a script; a prefix in front of a path is kept in the table; empty lines and lines starting with `#` are skipped, up to 5000 lines) and gives the verdict and a few words of reason for each, with the totals. The table can be downloaded as CSV or JSON; nothing is sent anywhere for that, it is made in your browser.
+
+![Check many paths at once: the verdict and the reason for each path, and the totals](uploads/92ab120414fc18366666675a05ac0894/bulk-dark.jpg)
+
+**Sharing a result.** *Share this result*, under the result of a path check or of many paths, turns it into a link such as `https://aspa.ping6.it/r/0123456789ab` that you can send to a colleague or cite. The page of the link shows the result as it was, with the time and the data it was computed with, and a link to run the same check again with today's data.
+
+![A shared result: the summary, the table of paths and the note that the result is frozen and not signed](uploads/88ff0f3d3c0ff197e969d98f9142e9a9/report-dark.jpg)
+
+What is kept is exactly what the page sends when you press the button: a title, a few sentences and a table, written by the page and checked by the service (plain text only, up to 500 table rows and 200 KB). It is kept for 30 days and then deleted. Anybody who has the link can read it, so do not share a result you would not show. The service does not store the address of the visitor: it only counts it in memory, 20 links an hour, to limit abuse. The link is not signed: it shows what the page computed, not a statement by anybody. The report is also available as JSON at `/api/v1/reports/<id>`.
+
 ## Checking the routes seen in BGP
 
-![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/023a55e5270dcb3e6f02f25d71eee49e/routes-dark.jpg)
+![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/55c7a451b94f8488421e52b4baa793a9/routes-dark.jpg)
 
 The **Check the routes seen in BGP** box takes a prefix (`193.0.0.0/21`), an address (`193.0.0.1`, alone or as a /32 or /128: the routes of the most specific prefix that covers it) or an AS number (`AS3333`), fetches the routes that the [RIPE RIS](https://ris.ripe.net/) route collectors see right now and applies the ASPA verification to every distinct AS path. For an AS the routes are the ones it originates.
 
@@ -103,9 +121,15 @@ When the ASPAs prove a path wrong, a **Route leaks (valleys) seen now** table gr
 
 For an AS, **A starting point for the ASPA** follows the neighbours table: the providers with strong evidence are proposed (the ones the ASPA already lists stay, whether the routes show them or not, because a backup provider is invisible), the neighbours with weak evidence are only a lead to check by hand, and a field with the list is ready to copy. It is a proposal from what the collectors see, not a verdict: only the holder of the AS knows its upstreams. Check it with the checker of the examples page and publish it as that page explains.
 
-![Tromboning of AS41327: the result, and a row for each of twelve probes in Italy](uploads/ad5e33b65ad1fa0e8233fb80c020d40d/tromboning-dark.jpg)
+**The routing registry (IRR).** Under the quality of the ASPA, *Routing registry (IRR)* reads the `aut-num` object of the AS and sets what its owner declared there next to the ASPA. A press on the button asks the RIPE database (`rest.db.ripe.net`) from your browser for the object of that AS number, and for the mirrors of the other registries that it serves (ARIN, APNIC, AFRINIC, LACNIC, JPIRR and RADB); nothing is asked before, and the RIPE NCC sees your address as any site you visit does. The page reads the import and export lines with the remarks that tell the sections: a neighbour that the AS accepts `ANY` from, in a part called transit, upstream or provider, is a **transit provider**; one that it announces `ANY` to, or that is in a part called customers, is a **customer**; the AS named by `import-via` or `export-via` is an **intermediary**, in practice the route server of an exchange point; the others, which exchange sets of prefixes in both directions, are shown as *sets of prefixes only* and not as peers, because the object cannot tell a peer from a private link or from a service that is bought, such as DDoS scrubbing.
 
-![Tromboning over IPv4 and IPv6 on the same probes: the reading of each family first, then the comparison](uploads/5748452d2c5b84d4d817d0d235e74a6c/tromboning-pair-dark.jpg)
+![The routing registry of AS41327: the transit providers its aut-num declares, the intermediaries, and the IRR object, CAIDA and the ASPA side by side](uploads/b2bda094b7d5a219e1abbb1462e614f1/irr-dark.jpg)
+
+Next to it a table puts side by side the providers of the AS according to the object, to [CAIDA](https://www.caida.org/catalog/datasets/as-relationships/) (which infers the relationships from the routes, in a file rebuilt once a day) and to the ASPA, and says where two of the three agree against the third: when the object and CAIDA both call a neighbour a provider and the ASPA does not list it, the ASPA is the likeliest to be incomplete. It then says which transit providers of the object are not in the ASPA (the ASPA may miss a provider) and which providers of the ASPA the object does not call transit (the object may be out of date, or the ASPA may list more than it should). Without the sections of the remarks, a neighbour accepted from `ANY` is only a candidate, because a route server is accepted from `ANY` too. An object says what its owner declared and when; it is not a contract; and some registries (ARIN, for instance) keep only the name, with no import or export lines, which is said instead of guessing.
+
+![Tromboning of AS41327: the result, and a row for each of twelve probes in Italy](uploads/83899f0279c6aeeed829925904e985c3/tromboning-dark.jpg)
+
+![Tromboning over IPv4 and IPv6 on the same probes: the reading of each family first, then the comparison](uploads/821556f91505ea34bb34db38382c73b7/tromboning-pair-dark.jpg)
 
 Under the paths, **Tromboning** measures it. In the literature (Edmundson, Ensafi, Feamster and Rexford at Princeton, after Obar and Clement) a route trombones when it starts and ends in the same country but goes far away on the way, which they measure with traceroutes; it is a matter of geography and delay, and it has nothing to do with valleys: a perfectly valid path can trombone. BGP cannot tell it, and the country where an AS is registered is not where it works, so the page does not guess: the probes start in the country where the AS is registered (a menu lets you choose another one), which is an approximation and sometimes a bold one (an AS can work elsewhere, or in several countries, and the address that is measured may not be in that country; then a long delay is the distance, not a trombone), and the measurement below tells.
 
@@ -124,6 +148,12 @@ Under the paths, **Tromboning** measures it. In the literature (Edmundson, Ensaf
 ![The neighbourhood graph of AS12779 with the neighbours that the routes show](uploads/032dc99b9ff01199d4dd55b3d6292a89/graph-dark.jpg)
 
 On the page of an AS, **Show its neighbourhood as a graph** draws the providers of its ASPA above it and the ASes whose ASPA names it as a provider below it (an AS on both sides is marked as listing each other). **Add the neighbours that the routes show** reads the routes and draws, on the right, the six most seen neighbours that no ASPA lists, with the evidence about each: *looks like a provider, not in its ASPA* or *no evidence*. If every neighbour seen is already in the graph, the page says there is nothing to add.
+
+## What if the ASPA listed other providers?
+
+![What if the ASPA of AS12779 listed the proposed providers: the routes valid, unknown and invalid before and after, and the paths whose verdict changes](uploads/86269fcdae8739fc95e62cd01f3d97d2/whatif-dark.jpg)
+
+For an AS, under the proposal of the ASPA, *What if the ASPA of ASn listed…* repeats the check of the routes above as if the ASPA of that AS had the providers you type (the proposal is already in the box; `AS0` alone means no provider). Every other ASPA stays as published. It shows the routes that would be valid, unknown and invalid, before and after, and the paths whose verdict changes, most routes first. A route through a provider that you leave out becomes Invalid for the networks that check ASPAs, so it is the test to run before publishing. It checks the routes the collectors see now, from the same view as the table; it does not know the routes that only exist for customers or peers that the collectors do not see.
 
 ## Recent changes and the history of an AS
 
@@ -165,6 +195,10 @@ The statistics page (<https://aspa.ping6.it/statistics.html>, formerly the adopt
 - **by country**, the country recorded in those files: where the number was registered, not necessarily where the network operates. Only countries with a minimum number of networks are listed by default, because a percentage of a handful of networks says little;
 - **the 100 largest networks** by cone, each with its ASPA state, and a switch to show only those without one.
 
+**Networks with an ASPA over time.** A chart of how many networks have an ASPA, month by month since the first one, for all of them, for each RIR or for a country (where the AS number was registered; an ASPA of a network that is not seen in BGP counts as unknown). The numbers are replayed from the events of the history and rebuilt once a day (`/api/v1/trends.json`). Under the chart is the HTML to show the same chart on another page: `/embed.html?country=IT` or `/embed.html?rir=ripe` in an iframe. The *ASPAs over time* chart has a line for every RIR, AFRINIC included, which runs along zero until it publishes its first ASPA.
+
+![Networks with an ASPA over time for Italy, with the HTML to embed the chart in another page](uploads/5b9c7228ef461be166d532b2d28a7f3c/trends-dark.jpg)
+
 ![Route leaks today](uploads/d7e5d990cf7ba60f2b1fdab60d42f01b/leaks-dark.jpg)
 
 Under the title of the page, two small lines give the numbers of the project: how many networks have an ASPA and how many changes to ASPAs have been recorded since 12 October 2023; and, for the routes of today, how many were checked and from how many collectors and feeder networks, the shares of valid, unknown and invalid ones, the places of valley and the routes checked in all the days of the history. A *feeder* is a network that sends its routes to a collector; one that feeds several collectors counts once.
@@ -187,6 +221,10 @@ The numbers are rebuilt once a day and available as JSON at `/api/v1/adoption.js
 
 **Valid routes by address space, IPv6 against IPv4.** The verdicts of the routes of the 30 collectors weighted by the addresses they cover (IPv6 in /48s), by number of ASes in the path, and the two families side by side with the ratio IPv6 / IPv4. Most routes are unknown because most networks have no ASPA yet.
 
+**Valid routes by address space, IPv6 against IPv4.** The routes of the 30 collectors again, with two other ways of counting them. *Valid routes by address space* weighs each route by the addresses it covers (IPv6 in /48s) instead of counting it once, and tells the verdicts apart by the number of ASes in the path; the same space seen by several collectors counts each time. *IPv6 and IPv4 side by side* puts the two families in one table with the ratio IPv6 / IPv4: routes, origin ASes, shares of valid, unknown and invalid routes, the valid share of the address space, and the average length of the AS path, also weighted by address space. Most routes are unknown because most networks have no ASPA yet; only a route whose every hop is covered by an ASPA is valid.
+
+![Valid routes by address space and by length of the AS path, with a bar of the three verdicts for each length](uploads/80e454ffb5e91bf7e7e6967d32a3e216/coverage-dark.jpg)
+
 **Invalid announcements, as they happen.** A sample of the RIPE RIS Live stream, checked with ASPA: the share of invalid announcements by hour for 14 days, the profile and the origins and prefixes with the most invalid announcements. File: `/api/v1/invalid.json`, updated every ten minutes.
 
 ## Writing your ASPA
@@ -197,7 +235,7 @@ The examples page (<https://aspa.ping6.it/examples.html>) explains what to put i
 
 ## Status
 
-![The status page: each part of the service with its state](uploads/dcb0a6165b11c87aed3afae119eee2f1/status-light.jpg)
+![The status page: each part of the service with its state](uploads/c268faad030a18a965a7ef6fa188388a/status-light.jpg)
 
 The status page (<https://aspa.ping6.it/status.html>, the last item of the menu at the top) shows when each part was last updated: the validator, the per-AS files of the API, the daily history, the BGP visibility file used by the quality checks, the adoption numbers and the notification service. A part is *late* when it is older than expected and *down* when it is much older or does not answer. The page checks from your browser, so it shows what you would get, and refreshes every minute. The same checks give the **dot next to Status in the menu** of every page: green when all the checks are green, red when all are red, orange otherwise (a late check counts as not green).
 
@@ -225,6 +263,10 @@ sequenceDiagram
     B->>B: one strip for each part, the worst state in each stretch of time
 ```
 
+**Availability by month** sums it up: for each month the share of the checks that found each part OK, kept for good (the chart above keeps 90 days), with the number of checks recorded and what share of a full month that is, so that a month with gaps is not mistaken for a perfect one. The numbers are in `/api/v1/status-months.json`. Under it, *Alerts* subscribes you to a message when a part becomes late or down and when it is back to OK (see *Notifications*).
+
+![Availability by month of each part of the service, and the form to be alerted when a part becomes late or down](uploads/d90b3a079ff6d85a6fe1b940502f4836/status-months-light.jpg)
+
 ## Sharing, badges, feeds and the API
 
 ![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/847e99b4f46b94ca458ca93160d18201/share-light.jpg)
@@ -239,9 +281,13 @@ The API page (<https://aspa.ping6.it/api.html>) describes the JSON, the badge, t
 
 As an extra, a box under the form asks for the **places of valley** that involve the AS: once a day, when a new one appears (the AS inside a valley, or its ASPA that seems to miss a provider), you get one message each. The places that exist when you subscribe are not announced, only the new ones. The box is chosen when you subscribe; to change it, stop and subscribe again. A webhook receives them as `aspa.leak`.
 
+A second extra, *Also tell me when AS… is the origin of N invalid announcements in ten minutes*, watches the routes as they happen: every ten minutes the server listens to the stream of RIPE RIS Live, from all its collectors, for about nine minutes, checks each announcement with the ASPAs (the same downstream procedure as the rest of the site) and counts, for each origin AS, the ones that are invalid. When the AS of your subscription reaches the threshold you chose (5, 10, 50, 100, 500 or 1000), you get one message with the count, its share and the prefixes with most, and then no other for six hours, however long it lasts. The first message can come ten minutes after the start of the problem, never sooner. A webhook receives it as `aspa.invalid`. Like the places of valley, it is a lead: an invalid announcement is a valley in the path, which is a leak, a forged path, or an ASPA that misses a provider.
+
+The **Status** page has the same subscription for the state of the service: a message when a part (the validator, the API, the daily jobs) becomes late or down, and when it is back to OK. As for the ASPAs, a change is announced when two checks in a row, 15 minutes apart, show it, and the parts that changed in the same check come in one message. The monitor is a part as well: if no check has been recorded for three quarters of an hour, you are told that nothing is being watched. A webhook receives these as `aspa.status`. If the server itself is down no message can be sent, so this is not a replacement for a monitor of your own.
+
 - **E-mail.** Type your address. A message with a link comes to it; nothing is sent until you open the link and press the button. Every notification has a link to stop, and a `List-Unsubscribe` header that mail programs show as an unsubscribe button. The messages come from `notifications@aspa.ping6.it`, are signed with DKIM and are plain text. If they land in the spam folder, mark them as not spam.
 - **Webhook.** Give an `https` address with a public host name (port 443 or 8443; not an IP address, not a private network). The service first sends a `verification` request with a random `challenge`, and the address must answer with a 2xx status and repeat the challenge in the body; only then the subscription is active, and the **secret** is shown once. Each delivery is a JSON `POST` signed in the `X-ASPA-Signature` header (HMAC-SHA256 of the timestamp, a dot and the body, with the secret); the format is on the API page. A webhook that fails five deliveries in a row is switched off.
-- **What is kept.** The address (or the webhook address and its secret), the AS and the dates of subscription and of the last notification, for as long as the subscription lasts. A request that is never confirmed is deleted after two days. Visitor addresses are not stored: they are only counted in memory to limit abuse, a few requests an hour. Nothing is used for anything else or given to anyone; stopping deletes the record.
+- **What is kept.** The address (or the webhook address and its secret), the AS and the dates of subscription and of the last notification, for as long as the subscription lasts. A request that is never confirmed is deleted after two days. The service does not store visitor addresses: it only counts them in memory to limit abuse, a few requests an hour. The web server, like any, writes the address of each request, with the time and the page asked, in its access log; the logs are compressed every day, kept 365 days and then deleted, and are used only to run and protect the service. Nothing is used for anything else or given to anyone; stopping deletes the record. The privacy information of the University of Padova is at <https://www.unipd.it/en/privacy>.
 
 This is a research service run without guarantees: a notification may be late or, if a mail server rejects the message, lost.
 
