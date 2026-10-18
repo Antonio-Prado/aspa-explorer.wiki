@@ -6,7 +6,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 **Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **API:** <https://aspa.ping6.it/api.html> · **Statistics:** <https://aspa.ping6.it/statistics.html> · **Status:** <https://aspa.ping6.it/status.html> · **Validator:** <https://rpki.ping6.it/> · **Privacy:** <https://www.unipd.it/en/privacy>
 
-![Looking up AS680, with its history and the AS path check below](uploads/cc3d7df556b9a43c6536702605196577/lookup-light.jpg)
+![Looking up AS680, with its history and the AS path check below](uploads/fc674a39382e6186f44b427c6c0d52a7/lookup-light.jpg)
 
 ## In this wiki
 
@@ -46,7 +46,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 ![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/e4ec369183b6534f9591ebd88e4e852c/pathcheck-dark.jpg)
 
-![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/023a55e5270dcb3e6f02f25d71eee49e/routes-dark.jpg)
+![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/55c7a451b94f8488421e52b4baa793a9/routes-dark.jpg)
 
 ![The ASPA quality section: errors, warnings and notes](uploads/3cb27dc8f5444bf9598d5ff810194462/quality-dark.jpg)
 
@@ -55,6 +55,12 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 ![The neighbours of AS12779: which are in its ASPA and which look like its providers](uploads/a044946af06dad2a097e1dc922778137/evidence-dark.jpg)
 
 ![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/847e99b4f46b94ca458ca93160d18201/share-light.jpg)
+
+![The routing registry of AS41327: the IRR object, CAIDA and the ASPA side by side](uploads/b2bda094b7d5a219e1abbb1462e614f1/irr-dark.jpg)
+
+![Check many paths at once: the verdict and the reason for each path](uploads/92ab120414fc18366666675a05ac0894/bulk-dark.jpg)
+
+![The status page: availability by month and alerts](uploads/d90b3a079ff6d85a6fe1b940502f4836/status-months-light.jpg)
 
 ## Project links
 
@@ -71,3 +77,4 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 [![vi, the text editor](uploads/ce7507040df04d85e491daf229a9c5c2/vi-logo.svg){height=32}](https://en.wikipedia.org/wiki/Vi_%28text_editor%29)
 &nbsp;&nbsp;&nbsp;
 ❤️
+
