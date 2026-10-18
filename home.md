@@ -42,7 +42,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 - English interface and guide, light and dark themes, keyboard operable (tabs included).
 - Plain code: a static page with no build step and small Node.js services with no packages; no cookies.
 
-![Statistics in the dark theme: ASPAs over time, stacked by RIR](uploads/55fad59d12d65519cf7dfd5bb1a9db78/statistics-dark.jpg)
+![Statistics in the dark theme: ASPAs over time, stacked by RIR](uploads/28b14c59eef9404a48b716fe32156cae/statistics-dark.jpg)
 
 ![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ed4ec66ad8c687c448a2b4dca28e2d84/pathcheck-dark.jpg)
 
