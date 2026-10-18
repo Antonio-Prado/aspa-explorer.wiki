@@ -30,7 +30,7 @@ Below the two columns, **History** lists every change of the AS's own ASPA since
 
 Long lists are cut after a few dozen chips; use **+N more** to expand them. Click any chip to jump to that AS.
 
-An `AS0 · no providers` chip is not a link. It is the way an AS declares that it has no upstream providers at all, as networks at the top of the hierarchy do.
+An `AS0 · no transit providers` chip is not a link. It is the way an AS declares that it has no transit providers, as networks at the top of the hierarchy do. In the wording of the IETF drafts it is an *AS0 ASPA*: "a statement by the registering AS that it has no transit providers" ([draft-ietf-sidrops-aspa-verification](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/), section 4), which the [ASPA profile](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/) allows only as the single element of the list (section 3.3). It does not say that the AS has no peers: it says that it buys transit from nobody.
 
 ## The overview
 
@@ -41,7 +41,7 @@ An `AS0 · no providers` chip is not a link. It is the way an AS declares that i
 | **ASPAs** | Customer ASes that have a valid ASPA. |
 | **Provider ASes** | Distinct ASes that appear as a provider in at least one ASPA. `AS0` is not counted. |
 | **Median providers** | The middle value of the number of providers per ASPA, with the size of the largest provider set underneath. |
-| **No-provider ASPAs** | ASPAs whose only provider is `AS0`. |
+| **AS0 ASPAs** | ASPAs whose only provider is `AS0`: the customer declares that it has no transit providers. |
 | **Coverage** | The share of the ASes seen by the RIPE RIS route collectors that have an ASPA, with the number of ASes underneath. |
 
 ### The charts, on the statistics page
@@ -71,7 +71,7 @@ Paste the path as your router shows it, with the **neighbour first and the origi
 **A customer or a peer (upstream check)**
 : The route was received from a customer or a peer. Every hop, from the origin to the neighbour, must be a customer-to-provider hop.
 
-For each pair of adjacent ASes the table shows whether the customer's ASPA lists the other AS as a provider: *lists* (✓), *does not list* (✗) or *has no ASPA* (?). An AS whose ASPA contains only `AS0` declares that it has no providers.
+For each pair of adjacent ASes the table shows whether the customer's ASPA lists the other AS as a provider: *lists* (✓), *does not list* (✗) or *has no ASPA* (?). An AS whose ASPA contains only `AS0` declares that it has no transit providers.
 
 | Verdict | Meaning |
 |---|---|
@@ -141,7 +141,7 @@ The **ASPA quality** section runs checks on every ASPA listed on the page and sh
 
 | Check | Level | Meaning |
 |---|---|---|
-| AS0 together with other providers | error | `AS0` means *no provider*; listed next to real providers the ASPA contradicts itself. |
+| AS0 together with other providers | error | `AS0` means *no transit provider*; listed next to real providers the ASPA contradicts itself, and the profile forbids it. |
 | An AS listed as its own provider, or a private or reserved provider AS number | error | The entry has no meaning: no real path goes through such an AS. |
 | Two ASes that list each other as provider | warning | A customer-to-provider link has a direction. When both list each other (siblings may do it on purpose) a path can climb and descend over that link, which weakens the detection of route leaks. |
 | A provider not seen in BGP | warning | The RIPE RIS collectors see no route through that AS: a typo, a retired AS, or an AS that announces nothing. |
