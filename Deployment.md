@@ -224,3 +224,7 @@ Three jobs run only from pipeline schedules, on the runner of the host that serv
 - The **public project** (`Antonio-Prado/aspa-explorer`) is a read-only mirror: a push mirror copies `main` and the tags on every push (work-in-progress branches stay private); issues, merge requests and CI are switched off there.
 - The mirror copies the repository only. The job `publish-release` creates the release in both projects when a `v*` tag is pushed (those tags are protected), and `mirror-wiki` copies this wiki to the public one every day at 06:50 (`SCHEDULE=wiki`).
 - Both jobs use `MIRROR_TOKEN`, a project access token of the public project (scopes `api` and `write_repository`, role Maintainer; masked and protected CI variable). The same token is stored in the push mirror's address. It expires after one year: create a new token and update both.
+
+## Logs of the web server
+
+The access and error logs of nginx hold the address of every visitor. They are rotated every day at midnight, compressed and kept 365 days, then deleted: copy `deploy/freebsd/newsyslog-nginx.conf` to `/usr/local/etc/newsyslog.conf.d/aspa-nginx.conf` (check it with `newsyslog -nv`; the hourly `newsyslog` of `/etc/crontab` does the rest). The guide says so in *What is kept*; if the period changes, change both. The notifier log has no addresses (only the numbers of the subscriptions).
