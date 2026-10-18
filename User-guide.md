@@ -163,7 +163,7 @@ The statistics page (<https://aspa.ping6.it/statistics.html>, formerly the adopt
 - **by country**, the country recorded in those files: where the number was registered, not necessarily where the network operates. Only countries with a minimum number of networks are listed by default, because a percentage of a handful of networks says little;
 - **the 100 largest networks** by cone, each with its ASPA state, and a switch to show only those without one.
 
-![Route leaks today](uploads/cec00fadb4ec6a0b6b546f7d98aead5e/leaks-dark.jpg)
+![Route leaks today](uploads/d7e5d990cf7ba60f2b1fdab60d42f01b/leaks-dark.jpg)
 
 Under the title of the page, two small lines give the numbers of the project: how many networks have an ASPA and how many changes to ASPAs have been recorded since 12 October 2023; and, for the routes of today, how many were checked and from how many collectors and feeder networks, the shares of valid, unknown and invalid ones, the places of valley and the routes checked in all the days of the history. A *feeder* is a network that sends its routes to a collector; one that feeds several collectors counts once.
 
@@ -173,7 +173,7 @@ Under the title of the page, two small lines give the numbers of the project: ho
 
 **Over time** is the chart of the places of possible leak and of gap, one point a day (`/api/v1/leaks-history.json`). It is one point a day since 17 October 2026; the days before were rebuilt afterwards from the table dumps of 00:00 UTC of each day, with the ASPAs as they were that day (replayed from the history of changes) and the relationships dataset of today, and a day that could not be rebuilt is missing. A change can come from the routes, from the ASPAs published that day or from the relationships dataset.
 
-![Collectors compared, and RIPE RIS against RouteViews on the same places](uploads/17af0e8e5ccc8cdf678fbf9f7791ccd0/collectors-dark.jpg)
+![Collectors compared, and RIPE RIS against RouteViews on the same places](uploads/955b1f8809babe2d13b271a92975ea4c/collectors-dark.jpg)
 
 **Collectors compared** has one bar for each of the 30 collectors, coloured by project (RIPE RIS or RouteViews), for the figure chosen in the menu: the places of valley it sees, the places that only that collector sees, its invalid routes as a share of the routes it reads, its feeder networks, or the routes it reads. A collector that sees many places alone has peers that the others do not have. **RIS and RouteViews on the same places** tells the same places apart by who sees them (only RIS, both, only RouteViews), for all the places, for the possible leaks, for the gaps in ASPAs and for the places seen by three feeders or more. A place that only one project sees is not wrong: it can come from a peer that the other does not have, or from a leak that lasts a few hours, because the tables are taken at different times.
 
