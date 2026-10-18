@@ -4,7 +4,7 @@
 
 Explore, check and follow the validated **ASPA** (Autonomous System Provider Authorization) objects of the RPKI, as seen by a [Routinator](https://github.com/NLnetLabs/routinator) validator: lookups, AS path and route checks, statistics, feeds, badges, an API and notifications.
 
-**Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **API:** <https://aspa.ping6.it/api.html> · **Statistics:** <https://aspa.ping6.it/statistics.html> · **Status:** <https://aspa.ping6.it/status.html> · **Validator:** <https://rpki.ping6.it/>
+**Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **API:** <https://aspa.ping6.it/api.html> · **Statistics:** <https://aspa.ping6.it/statistics.html> · **Status:** <https://aspa.ping6.it/status.html> · **Validator:** <https://rpki.ping6.it/> · **Privacy:** <https://www.unipd.it/en/privacy>
 
 ![Looking up AS680, with its history and the AS path check below](uploads/cc3d7df556b9a43c6536702605196577/lookup-light.jpg)
 
