@@ -156,7 +156,7 @@ sequenceDiagram
     loop about every 10 minutes
         S->>+R: read the ASPAs
         R-->>-S: valid ASPA objects
-        S->>S: compare with the previous reading; a change seen twice is real
+        S->>S: compare with the previous reading, a change seen twice is real
         opt a change that concerns a subscribed AS
             S-->>V: mail, or a webhook signed with HMAC-SHA256
         end
