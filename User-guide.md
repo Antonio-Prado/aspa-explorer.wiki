@@ -61,7 +61,7 @@ Hover over a bar or column, or move the keyboard focus onto it, to see the exact
 
 The **Check an AS path** box applies the ASPA verification procedure to a path and shows why it passes or fails. It runs in your browser, on the ASPA objects listed on the page: nothing you type is sent anywhere.
 
-![Checking the AS path 3356 1299 680: the verdict and the hop-by-hop table](uploads/ed4ec66ad8c687c448a2b4dca28e2d84/pathcheck-dark.jpg)
+![Checking the AS path 3356 1299 680: the verdict and the hop-by-hop table](uploads/e4ec369183b6534f9591ebd88e4e852c/pathcheck-dark.jpg)
 
 Paste the path as your router shows it, with the **neighbour first and the origin last**, for example `3356 1299 680` (a leading `AS` is optional), and say where the route comes from:
 
@@ -104,6 +104,8 @@ When the ASPAs prove a path wrong, a **Route leaks (valleys) seen now** table gr
 For an AS, **A starting point for the ASPA** follows the neighbours table: the providers with strong evidence are proposed (the ones the ASPA already lists stay, whether the routes show them or not, because a backup provider is invisible), the neighbours with weak evidence are only a lead to check by hand, and a field with the list is ready to copy. It is a proposal from what the collectors see, not a verdict: only the holder of the AS knows its upstreams. Check it with the checker of the examples page and publish it as that page explains.
 
 ![Tromboning of AS41327: the result, and a row for each of twelve probes in Italy](uploads/ad5e33b65ad1fa0e8233fb80c020d40d/tromboning-dark.jpg)
+
+![Tromboning over IPv4 and IPv6 on the same probes: the reading of each family first, then the comparison](uploads/5748452d2c5b84d4d817d0d235e74a6c/tromboning-pair-dark.jpg)
 
 Under the paths, **Tromboning** measures it. In the literature (Edmundson, Ensafi, Feamster and Rexford at Princeton, after Obar and Clement) a route trombones when it starts and ends in the same country but goes far away on the way, which they measure with traceroutes; it is a matter of geography and delay, and it has nothing to do with valleys: a perfectly valid path can trombone. BGP cannot tell it, and the country where an AS is registered is not where it works, so the page does not guess: the probes start in the country where the AS is registered (a menu lets you choose another one), which is an approximation and sometimes a bold one (an AS can work elsewhere, or in several countries, and the address that is measured may not be in that country; then a long delay is the distance, not a trombone), and the measurement below tells.
 
@@ -189,13 +191,13 @@ The numbers are rebuilt once a day and available as JSON at `/api/v1/adoption.js
 
 ## Writing your ASPA
 
-![The examples page: a checker that reviews a list of providers](uploads/1c732bcc290daebb6da0cb61601b251e/examples-light.jpg)
+![The examples page: a checker that reviews a list of providers](uploads/13f64f1a5bd6c15b418e3efe7d33d568/examples-light.jpg)
 
 The examples page (<https://aspa.ping6.it/examples.html>) explains what to put in an ASPA (list every provider, backups included; list providers only, never peers, customers or an exchange point) with five cases, the common mistakes and a checker: type your AS number and the providers you intend to list, and it points out contradictions (AS0 with other providers, an AS as its own provider, private numbers) and compares your list with the ASPA that is published now. Nothing is sent anywhere except a request to this site for the published ASPA.
 
 ## Status
 
-![The status page: each part of the service with its state](uploads/ad285ebcf303512bfd70db07d10c0955/status-light.jpg)
+![The status page: each part of the service with its state](uploads/dcb0a6165b11c87aed3afae119eee2f1/status-light.jpg)
 
 The status page (<https://aspa.ping6.it/status.html>, the last item of the menu at the top) shows when each part was last updated: the validator, the per-AS files of the API, the daily history, the BGP visibility file used by the quality checks, the adoption numbers and the notification service. A part is *late* when it is older than expected and *down* when it is much older or does not answer. The page checks from your browser, so it shows what you would get, and refreshes every minute. The same checks give the **dot next to Status in the menu** of every page: green when all the checks are green, red when all are red, orange otherwise (a late check counts as not green).
 
@@ -225,7 +227,7 @@ sequenceDiagram
 
 ## Sharing, badges, feeds and the API
 
-![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/efc45398f770a995f81e4a41a18c6b89/share-light.jpg)
+![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/847e99b4f46b94ca458ca93160d18201/share-light.jpg)
 
 Every AS has a page of its own, `https://aspa.ping6.it/as/AS8283`: it is the same page, already showing that AS, so it can be bookmarked or linked. Under each result, **Share and follow** has the links to that page, to an **Atom feed** of its changes (its own ASPA, and the ASPAs of others that add or drop it as a provider, so a provider can follow who starts to name it) and to the **JSON** of the AS, and **Add the badge to your site** gives a small image, with Markdown and HTML to paste, that says how many providers the AS has authorized.
 
