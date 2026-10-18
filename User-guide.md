@@ -193,6 +193,30 @@ The examples page (<https://aspa.ping6.it/examples.html>) explains what to put i
 
 The status page (<https://aspa.ping6.it/status.html>, the last item of the menu at the top) shows when each part was last updated: the validator, the per-AS files of the API, the daily history, the BGP visibility file used by the quality checks, the adoption numbers and the notification service. A part is *late* when it is older than expected and *down* when it is much older or does not answer. The page checks from your browser, so it shows what you would get, and refreshes every minute. The same checks give the **dot next to Status in the menu** of every page: green when all the checks are green, red when all are red, orange otherwise (a late check counts as not green).
 
+**Over time.** Under the table the chart shows the state of each part in the last 24 hours, 7, 30 or 90 days: one strip for each part, and each cell has the worst state in its stretch of time (green OK, orange late, red down, grey no sample). Next to a strip is the share of the checks that found the part OK; hover over a strip, or focus it and use the left and right arrows, to read a cell. Below are the last problems and a table with the same figures. A job on the server runs the same checks every 15 minutes and keeps the results (see *Deployment*, the status history); the page reads them from `/api/v1/status-history.json`.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as :cron (every 15 minutes)
+    participant J as :build-status
+    participant N as aspa.ping6.it :nginx
+    participant F as :status-history.json
+    actor V as Visitor
+    participant B as :Browser
+
+    C->>J: run
+    J->>+N: the checks of the status page (validator, API files, adoption, leaks, validators, notifications)
+    N-->>-J: how old each piece of data is
+    J->>J: a letter for each part: o (OK), l (late), d (down)
+    J->>F: add a sample, drop those older than 90 days
+
+    V->>B: open the status page
+    B->>+N: GET /api/v1/status-history.json
+    N-->>-B: the samples
+    B->>B: one strip for each part, the worst state in each stretch of time
+```
+
 ## Sharing, badges, feeds and the API
 
 ![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/efc45398f770a995f81e4a41a18c6b89/share-light.jpg)
