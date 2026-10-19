@@ -199,20 +199,20 @@ If the site, or the validator, sits behind a reverse proxy or a CDN, three thing
 
 ## Scheduled jobs
 
-Three jobs run only from pipeline schedules, on the runner of the host that serves the page. Pipeline schedules set the variable `SCHEDULE`; the same jobs can be started by hand from *Build > Pipelines > Run pipeline* with that variable.
+Four jobs run only from pipeline schedules, on the runner of the host that serves the page. Pipeline schedules set the variable `SCHEDULE`; the same jobs can be started by hand from *Build > Pipelines > Run pipeline* with that variable.
 
 | Job | When | What it does |
 |---|---|---|
 | `host-package-audit` (`SCHEDULE=audit`) | weekly, Monday 06:00 | Runs `pkg audit` on the host, base system included. It fails, and GitLab sends the pipeline-failure email, when an installed package has a known vulnerability for which the repository already offers a fix; vulnerabilities without a fix yet only produce a warning. |
 | `aspa-snapshot` (`SCHEDULE=snapshot`) | daily, 06:30 | Logs the number of ASPAs, provider ASes, the split per RIR and the coverage (the ASes seen by the RIPE RIS collectors that have an ASPA) as a run of the project's model experiment (*Analyze > Model experiments*), and in one commit on the protected `history` branch adds the day's row to `history.json`, the day's changes to `events.json` rebuilds `changes.atom` (the Atom feed) and writes `visibility.json` (the ASes of the ASPAs that the RIPE RIS collectors do not see, for the quality checks); the page reads them through the public mirror. The job needs a token that can write to the repository, which `MLFLOW_TOKEN` does. |
-
+| `history-refresh` (`SCHEDULE=history`) | hourly, at minute 20 | Runs `scripts/log-snapshot.mjs --history-only`: only the `history` branch, so that a new ASPA shows in the history of its AS and in the Atom feed within the hour and not the next morning. It replays the state of the day before, adds the day's changes to `events.json`, rebuilds `changes.atom` and updates the day's row in `history.json`, keeping the coverage figures that the daily run wrote in it. It makes no model experiment run and no RIPEstat call, and commits nothing when nothing changed. An ASPA that appears and disappears between two runs leaves no event. It needs the same token as the snapshot. |
 | `mirror-wiki` (`SCHEDULE=wiki`) | daily, 06:50 | Copies the wiki of the internal project to the public mirror. It can be run at once by starting a pipeline with that variable. |
 
 **On the host, outside the CI.** Several things run on the server itself, as unprivileged users: the builder of the per-AS files (`scripts/build-api.mjs`, every 15 minutes, from `cron`), the builder of the adoption numbers and the AS registry (`scripts/build-adoption.mjs`, once a day, from `cron`), the builders of the route leaks (once a day) and of the validator comparison (every hour), and the notifier (`notifier/main.mjs`, an `rc` service). After a change to a file that they use, copy it to the host (and restart the notifier).
 
 **Host setup for the audit.** `pkg audit` reads a vulnerability database that must be refreshed by root. `deploy/freebsd/pkg-audit-refresh` does it daily (cron file `deploy/freebsd/pkg-audit-refresh.cron`) and records the time of the last successful check; the job complains when that check is older than four days. Job logs are visible to project members only, because they list the packages installed on the host.
 
-**Credentials.** The model experiments API does not accept the CI job token, so the snapshot job uses a project access token (scope `api`, role Developer, limited to this project) stored as the masked and protected CI variable `MLFLOW_TOKEN`. It expires after one year: create a new one and update the variable before then.
+**Credentials.** The model experiments API does not accept the CI job token, so the snapshot job (and the hourly history job, which writes to the branch) uses a project access token (scope `api`, role Developer, limited to this project) stored as the masked and protected CI variable `MLFLOW_TOKEN`. It expires after one year: create a new one and update the variable before then.
 
 ## Rebuilding the history
 
