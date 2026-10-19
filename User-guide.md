@@ -307,7 +307,7 @@ The data comes from [Routinator](https://github.com/NLnetLabs/routinator), the R
 - the validator status, which supplies the last validation time and the Routinator version, and
 - the origin validation of a route (prefix and origin), when you check the routes seen in BGP.
 
-The chart of ASPAs over time, the changes and the quality checks read four more files, `history.json`, `events.json`, `changes.atom` and `visibility.json`, from the `history` branch of the [public project](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/tree/history), where a daily job adds one row and the day's changes. The routes seen in BGP come from RIPEstat, in your browser, when you ask for them.
+The chart of ASPAs over time, the changes and the quality checks read four more files, `history.json`, `events.json`, `changes.atom` and `visibility.json`, from the `history` branch of the [public project](https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/tree/history), where a daily job adds one row and an hourly one the day's changes. The routes seen in BGP come from RIPEstat, in your browser, when you ask for them.
 
 The numbers behind the statistics page and the country of each AS are built once a day from public datasets: the delegation files of the five RIRs (the country and the registry of each AS number), the [CAIDA AS Relationships dataset](https://www.caida.org/catalog/datasets/as-relationships/) (the size of a network, the Tier-1 list and the exchange-point ASes) and the list of the ASes that the RIPE RIS collectors see. The JSON, the badge and the feed of each AS are built every 15 minutes from the validator's list and the history files.
 
