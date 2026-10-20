@@ -22,7 +22,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 - Look up any AS: its own ASPA, every ASPA that names it as a provider, its history and the quality findings; every AS has a page of its own.
 - Check an AS path against the ASPA verification procedure, hop by hop, with the reason for a Valid, Unknown or Invalid verdict.
-- Check the routes that the RIPE RIS collectors see for a prefix or an AS: the prefixes against the ROAs, the AS paths against the ASPAs, the route leaks (valleys) that the ASPAs prove, which neighbours look like providers of the origin, and the tromboning, measured with a traceroute from twelve probes in its country.
+- Check the routes that the RIPE RIS collectors see for a prefix or an AS: the prefixes against the ROAs, the AS paths against the ASPAs, the valleys (possible route leaks) that the ASPAs prove, with a *why?* that reads the registry and says whether it is probably a gap in an ASPA, which neighbours look like providers of the origin (read against its IRR object and CAIDA), and the tromboning, measured with a traceroute from twelve probes in its country.
 - Write your own ASPA with the examples page and its checker.
 
 **Follow**
@@ -52,7 +52,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 ![Adoption: the largest transit networks without an ASPA](uploads/c9b4e1b08b8265c750bfdcd5dc8033c0/adoption-dark.jpg)
 
-![The neighbours of AS12779: which are in its ASPA and which look like its providers](uploads/a044946af06dad2a097e1dc922778137/evidence-dark.jpg)
+![The neighbours of AS41327, read against its IRR object and CAIDA](uploads/7d179aebcfc5d3fcdaac168ad57c4216/neighbours-dark.jpg)
 
 ![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/847e99b4f46b94ca458ca93160d18201/share-light.jpg)
 
