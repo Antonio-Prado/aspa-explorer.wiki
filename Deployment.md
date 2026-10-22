@@ -105,6 +105,16 @@ node scripts/build-validators.mjs /var/db/aspa-gen/validators.json
 
 If a file is missing, its Statistics section and its line on the Status page show an error and everything else works. The browser also connects to `stat.ripe.net`, `api.globalping.io` and `wss://ris-live.ripe.net` (the `connect-src` of the content security policy in `deploy/nginx/security-headers.conf`).
 
+## The incidents pipeline
+
+The **Incidents** page has its own small pipeline on the host. The service `aspa_stream` (`deploy/freebsd/aspa_stream`, installed as `/usr/local/etc/rc.d/aspa_stream`, with `aspa_stream_enable="YES"`) runs `tools/data_scripts/stream.py` as `aspagen` and writes one file for each UTC day, `records_<epoch>.jsonl.gz`, in `/var/db/aspa-data/incoming` (about 1 GB a day). The daily job `scripts/run-incidents.sh` (cron, as `aspagen`, 02:30 local time, under `lockf`) moves the closed files, refreshes the ROAs from Routinator and points `incident.py` at the newest CAIDA relationships of the adoption job, runs `tools/data_scripts/incident.py` (which keeps its state between runs), and then runs `scripts/build-incidents.mjs`, which writes `/var/db/aspa-gen/incidents.json` (aggregates, served as `/api/v1/incidents.json`) and a file with the verdict of each incident that is not published. It needs `python3.12` and `py312-websocket-client` (`pkg install py312-websocket-client`). Reading a day of updates takes hours (about 2,000 updates a second), which is why the job takes a lock. The record files are kept 3 days and the incident files 30.
+
+Copy `stream.py`, `incident.py`, `record.py` and `run-incidents.sh` to `/usr/local/libexec/aspa-data/` when they change, and `build-incidents.mjs` (with `build-leaks.mjs`, which it imports) to the scripts directory of `aspa-gen`; restart `aspa_stream` after a change to `stream.py`. The data scripts are a corrected copy of `internet_routing_sec/data_scripts`: keep them in step.
+
+## The copy of the history
+
+The pages read the history of the ASPAs (`history.json`, `events.json`, `visibility.json`) from `/api/v1/archive/`, not from GitLab, which is not reachable from the Internet. `scripts/fetch-archive.mjs` copies the three files from the `history` branch every ten minutes (cron, as `aspagen`, into `/var/db/aspa-gen/archive`) and nginx serves them (`location ~ ^/api/v1/archive/...`). If the history stops, look at `/var/db/aspa-gen/archive.log` first.
+
 ## The status history
 
 `scripts/build-status.mjs` runs the checks of the status page (the same code, `site/status-checks.js`, which must be at `../site/status-checks.js` from the script) against the public site and adds one sample to a JSON file; run it every 15 minutes as an unprivileged user:
