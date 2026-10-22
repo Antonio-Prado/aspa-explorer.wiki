@@ -58,8 +58,8 @@ flowchart LR
     BA & BL & BAD & BV & BS --> F[("JSON files<br>served by nginx")]
     click BA "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-per-as-api-badges-and-feeds"
     click BAD "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-adoption-numbers"
-    click BL "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-route-leak-and-validator-builders"
-    click BV "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-route-leak-and-validator-builders"
+    click BL "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-valley-and-validator-builders"
+    click BV "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-valley-and-validator-builders"
     click BS "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-status-history"
 ```
 
@@ -83,7 +83,7 @@ node scripts/build-adoption.mjs /var/db/aspa-gen/adoption.json /var/db/aspa-gen/
 
 The same run writes `asn-registry.json` next to it: the country and registry of every AS seen in BGP, which the page uses to choose the country of the probes of the tromboning measurement (`/api/v1/asn-registry.json`). If the file is missing, the adoption page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
 
-## The route-leak and validator builders
+## The valley and validator builders
 
 `scripts/build-leaks.mjs` reads the MRT table dumps of the RIPE RIS collectors (`LEAKS_COLLECTORS`, default the sixteen RIPE RIS collectors `rrc00,rrc01,rrc03,rrc04,rrc05,rrc06,rrc07,rrc10,rrc11,rrc12,rrc14,rrc15,rrc16,rrc19,rrc21,rrc23` and fourteen of RouteViews, `route-views2,route-views3,route-views4,route-views.linx,route-views.isc,route-views.wide,route-views.ny,route-views.perth,route-views.telxatl,route-views.sg,route-views.napafrica,route-views2.saopaulo,route-views.sydney,route-views.eqix`: about 15 minutes and 3 GB of downloads in all; the RouteViews files are bzip2, read with the system's `bzip2`, and the newest RIB is found in the listing of the month on `archive.routeviews.org`) with the stream reader `scripts/mrt.mjs`, and the CAIDA relationships from the adoption cache. Run it once a day after the adoption builder, with `site/verify.js` next to `scripts/`:
 
@@ -95,7 +95,7 @@ Every route gets the verdict of the downstream procedure (`classify`, the same a
 
 Besides `leaks.json`, the same run writes `leaks-by-as.json` (the places of valley that involve each AS, seen by at least three feeders), `leaks-history.json` (one row of totals a day) and `leaks-days/YYYYMMDD.json` (the by-AS file of each of the last 60 days); nginx serves them as `/api/v1/leaks-by-as.json`, `/api/v1/leaks-history.json` and `/api/v1/leaks-by-as/YYYYMMDD.json` (see `deploy/nginx/aspa.conf`).
 
-The history of the leaks can be filled in backwards: `node scripts/build-leaks.mjs OUT_FILE CACHE --day=YYYYMMDD` rebuilds one past day (the table dumps of 00:00 UTC of that day, the ASPAs as they were that day, replayed from `events.json` of the history branch, and today's relationships) and writes only the by-AS file and the history line of that day; `scripts/backfill-leaks.sh DAYS OUT_FILE [CACHE]` does it for each of the last days that has no file yet (`FORCE=1` builds again the days that already have one, after a change of the collectors). It takes about ten minutes a day and removes each dump after reading it. A download that the archive cuts is tried again (four attempts, with growing pauses) before the run fails.
+The history of the valleys can be filled in backwards: `node scripts/build-leaks.mjs OUT_FILE CACHE --day=YYYYMMDD` rebuilds one past day (the table dumps of 00:00 UTC of that day, the ASPAs as they were that day, replayed from `events.json` of the history branch, and today's relationships) and writes only the by-AS file and the history line of that day; `scripts/backfill-leaks.sh DAYS OUT_FILE [CACHE]` does it for each of the last days that has no file yet (`FORCE=1` builds again the days that already have one, after a change of the collectors). It takes about ten minutes a day and removes each dump after reading it. A download that the archive cuts is tried again (four attempts, with growing pauses) before the run fails.
 
 `scripts/build-validators.mjs` fetches the ASPAs from the validator and from the JSON exports of rpki-client and compares them; run it every hour:
 
@@ -135,7 +135,7 @@ nginx serves `resources.json` and `invalid.json` under `/api/v1/` (see `deploy/n
 
 ## Notifications (optional)
 
-The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes (and the by-AS leaks file, read from `LEAKS_BY_AS`, default `http://127.0.0.1:8080/api/v1/leaks-by-as.json`, for the subscriptions that ask for places of valley; an older database gets the `leaks` column by itself), announces a change when two polls in a row show it, and sends it to the subscribers; it also serves the subscription API on `127.0.0.1:8090`. It needs Node.js 22 (it uses the built-in `node:sqlite`), runs as an unprivileged user and keeps its data (subscriptions, a secret for the links, the DKIM key) in one directory.
+The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes (and the by-AS valleys file, read from `LEAKS_BY_AS`, default `http://127.0.0.1:8080/api/v1/leaks-by-as.json`, for the subscriptions that ask for places of valley; an older database gets the `leaks` column by itself), announces a change when two polls in a row show it, and sends it to the subscribers; it also serves the subscription API on `127.0.0.1:8090`. It needs Node.js 22 (it uses the built-in `node:sqlite`), runs as an unprivileged user and keeps its data (subscriptions, a secret for the links, the DKIM key) in one directory.
 
 1. Create a service user and a data directory it alone can read (`/var/db/aspa-notify`, mode 700).
 2. Install `notifier/*.mjs` and `site/history.js` so that `notifier/` and `site/` are siblings, for example in `/usr/local/libexec/aspa-notify/`.
@@ -208,7 +208,7 @@ Four jobs run only from pipeline schedules, on the runner of the host that serve
 | `history-refresh` (`SCHEDULE=history`) | hourly, at minute 20 | Runs `scripts/log-snapshot.mjs --history-only`: only the `history` branch, so that a new ASPA shows in the history of its AS and in the Atom feed within the hour and not the next morning. It replays the state of the day before, adds the day's changes to `events.json`, rebuilds `changes.atom` and updates the day's row in `history.json`, keeping the coverage figures that the daily run wrote in it. It makes no model experiment run and no RIPEstat call, and commits nothing when nothing changed. An ASPA that appears and disappears between two runs leaves no event. It needs the same token as the snapshot. |
 | `mirror-wiki` (`SCHEDULE=wiki`) | daily, 06:50 | Copies the wiki of the internal project to the public mirror. It can be run at once by starting a pipeline with that variable. |
 
-**On the host, outside the CI.** Several things run on the server itself, as unprivileged users: the builder of the per-AS files (`scripts/build-api.mjs`, every 15 minutes, from `cron`), the builder of the adoption numbers and the AS registry (`scripts/build-adoption.mjs`, once a day, from `cron`), the builders of the route leaks (once a day) and of the validator comparison (every hour), and the notifier (`notifier/main.mjs`, an `rc` service). After a change to a file that they use, copy it to the host (and restart the notifier).
+**On the host, outside the CI.** Several things run on the server itself, as unprivileged users: the builder of the per-AS files (`scripts/build-api.mjs`, every 15 minutes, from `cron`), the builder of the adoption numbers and the AS registry (`scripts/build-adoption.mjs`, once a day, from `cron`), the builders of the valleys (once a day) and of the validator comparison (every hour), and the notifier (`notifier/main.mjs`, an `rc` service). After a change to a file that they use, copy it to the host (and restart the notifier).
 
 **Host setup for the audit.** `pkg audit` reads a vulnerability database that must be refreshed by root. `deploy/freebsd/pkg-audit-refresh` does it daily (cron file `deploy/freebsd/pkg-audit-refresh.cron`) and records the time of the last successful check; the job complains when that check is older than four days. Job logs are visible to project members only, because they list the packages installed on the host.
 
