@@ -37,7 +37,7 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
 | `/data/validity/AS<n>/<prefix>` | proxies Routinator's `/api/v1/validity/...` for the origin validation of the routes box |
 | `/api/v1/aspas.json`, `/api/v1/aspas.csv`, `/api/v1/meta.json` | the whole list of ASPAs and when the files were built, from the same directory as the per-AS files |
 | `/api/v1/adoption.json`, `/api/v1/asn-registry.json` | the adoption numbers and the country and registry of every AS seen in BGP, files built once a day (`alias` to `/var/db/aspa-gen/` in the example) |
-| `/api/v1/leaks.json`, `/api/v1/validators.json` | the route-leak table and the comparison of validators, files built by the two builders below (`alias` to `/var/db/aspa-gen/`) |
+| `/api/v1/leaks.json`, `/api/v1/validators.json` | the table of valleys and the comparison of validators, files built by the two builders below (`alias` to `/var/db/aspa-gen/`) |
 | `/adoption.html` | a permanent redirect to `/statistics.html`, the name of the page before it also held the charts |
 | `/api/v1/subscriptions…` | proxies the notifier on the loopback interface (4 KB bodies, 20 requests a minute per visitor) |
 | `/client-ip` | returns the visitor's address as JSON, for the footer (behind a proxy, see [below](#behind-a-reverse-proxy-or-a-cdn)) |
