@@ -15,7 +15,7 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
    - `deploy/nginx/aspa.conf` into nginx's `conf.d/`;
    - `deploy/nginx/rpki-proxy.conf` and `deploy/nginx/security-headers.conf` next to `nginx.conf`.
 
-   Adjust the listen IP (the example uses `192.0.2.10`), the server name, the certificate paths and the Routinator host in `rpki-proxy.conf`. The Content-Security-Policy in `security-headers.conf` allows `connect-src` to the GitLab host for the footer, the history and the changes, and to `stat.ripe.net` for the routes seen in BGP; change or remove them if your project lives elsewhere (and update `HOST` in `site/footer.js` and the `DATA_HISTORY` and `DATA_EVENTS` addresses in `site/app.js`, which point to the `history` branch of the public project).
+   Adjust the listen IP (the example uses `192.0.2.10`), the server name, the certificate paths and the Routinator host in `rpki-proxy.conf`. The Content-Security-Policy in `security-headers.conf` allows `connect-src` to this host and to the hosts the pages ask from the browser (RIPEstat and the RIPE database, RIS Live, Globalping); nothing asks GitLab, which is not reachable from the Internet: the history and the changes are read from `/api/v1/archive/` on this host (see *The history of the ASPAs* below).
 3. **Write the build information** shown in the footer next to `index.html`:
 
    ```
@@ -56,11 +56,11 @@ flowchart LR
     X3["rpki-client<br>console, Cloudflare"] -.-> BV["build-validators<br>hourly"]
     N["the public site"] -.-> BS["build-status<br>every 15 min"]
     BA & BL & BAD & BV & BS --> F[("JSON files<br>served by nginx")]
-    click BA "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-per-as-api-badges-and-feeds"
-    click BAD "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-adoption-numbers"
-    click BL "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-valley-and-validator-builders"
-    click BV "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-valley-and-validator-builders"
-    click BS "https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/wikis/Deployment#the-status-history"
+    click BA "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-per-as-api-badges-and-feeds"
+    click BAD "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-adoption-numbers"
+    click BL "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-valley-and-validator-builders"
+    click BV "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-valley-and-validator-builders"
+    click BS "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-status-history"
 ```
 
 ## The per-AS API, badges and feeds
@@ -109,7 +109,7 @@ If a file is missing, its Statistics section and its line on the Status page sho
 
 The **Incidents** page has its own small pipeline on the host. The service `aspa_stream` (`deploy/freebsd/aspa_stream`, installed as `/usr/local/etc/rc.d/aspa_stream`, with `aspa_stream_enable="YES"`) runs `tools/data_scripts/stream.py` as `aspagen` and writes one file for each UTC day, `records_<epoch>.jsonl.gz`, in `/var/db/aspa-data/incoming` (about 1 GB a day). The daily job `scripts/run-incidents.sh` (cron, as `aspagen`, 02:30 local time, under `lockf`) moves the closed files, refreshes the ROAs from Routinator and points `incident.py` at the newest CAIDA relationships of the adoption job, runs `tools/data_scripts/incident.py` (which keeps its state between runs), and then runs `scripts/build-incidents.mjs`, which writes `/var/db/aspa-gen/incidents.json` (aggregates, served as `/api/v1/incidents.json`) and a file with the verdict of each incident that is not published. It needs `python3.12` and `py312-websocket-client` (`pkg install py312-websocket-client`). Reading a day of updates takes hours (about 2,000 updates a second), which is why the job takes a lock. The record files are kept 3 days and the incident files 30.
 
-Copy `stream.py`, `incident.py`, `record.py` and `run-incidents.sh` to `/usr/local/libexec/aspa-data/` when they change, and `build-incidents.mjs` (with `build-leaks.mjs`, which it imports) to the scripts directory of `aspa-gen`; restart `aspa_stream` after a change to `stream.py`. The data scripts are a corrected copy of `internet_routing_sec/data_scripts`: keep them in step.
+Copy `stream.py`, `incident.py`, `extra_detectors.py` (imported by `incident.py`) and `run-incidents.sh` to `/usr/local/libexec/aspa-data/` when they change, and `build-incidents.mjs` (with `build-leaks.mjs`, which it imports) and `rib-links.mjs` (with `mrt.mjs`) to the scripts directory of `aspa-gen`; restart `aspa_stream` after a change to `stream.py`. The data scripts are a corrected copy of `internet_routing_sec/data_scripts`, with the extensions of `extra_detectors.py`: keep the common part in step.
 
 ## The copy of the history
 
@@ -214,9 +214,9 @@ Four jobs run only from pipeline schedules, on the runner of the host that serve
 | Job | When | What it does |
 |---|---|---|
 | `host-package-audit` (`SCHEDULE=audit`) | weekly, Monday 06:00 | Runs `pkg audit` on the host, base system included. It fails, and GitLab sends the pipeline-failure email, when an installed package has a known vulnerability for which the repository already offers a fix; vulnerabilities without a fix yet only produce a warning. |
-| `aspa-snapshot` (`SCHEDULE=snapshot`) | daily, 06:30 | Logs the number of ASPAs, provider ASes, the split per RIR and the coverage (the ASes seen by the RIPE RIS collectors that have an ASPA) as a run of the project's model experiment (*Analyze > Model experiments*), and in one commit on the protected `history` branch adds the day's row to `history.json`, the day's changes to `events.json` rebuilds `changes.atom` (the Atom feed) and writes `visibility.json` (the ASes of the ASPAs that the RIPE RIS collectors do not see, for the quality checks); the page reads them through the public mirror. The job needs a token that can write to the repository, which `MLFLOW_TOKEN` does. |
+| `aspa-snapshot` (`SCHEDULE=snapshot`) | daily, 06:30 | Logs the number of ASPAs, provider ASes, the split per RIR and the coverage (the ASes seen by the RIPE RIS collectors that have an ASPA) as a run of the project's model experiment (*Analyze > Model experiments*), and in one commit on the protected `history` branch adds the day's row to `history.json`, the day's changes to `events.json` rebuilds `changes.atom` (the Atom feed) and writes `visibility.json` (the ASes of the ASPAs that the RIPE RIS collectors do not see, for the quality checks); the pages read them from `/api/v1/archive/`, a copy that `fetch-archive.mjs` makes on the host every ten minutes. The job needs a token that can write to the repository, which `MLFLOW_TOKEN` does. |
 | `history-refresh` (`SCHEDULE=history`) | hourly, at minute 20 | Runs `scripts/log-snapshot.mjs --history-only`: only the `history` branch, so that a new ASPA shows in the history of its AS and in the Atom feed within the hour and not the next morning. It replays the state of the day before, adds the day's changes to `events.json`, rebuilds `changes.atom` and updates the day's row in `history.json`, keeping the coverage figures that the daily run wrote in it. It makes no model experiment run and no RIPEstat call, and commits nothing when nothing changed. An ASPA that appears and disappears between two runs leaves no event. It needs the same token as the snapshot. |
-| `mirror-wiki` (`SCHEDULE=wiki`) | daily, 06:50 | Copies the wiki of the internal project to the public mirror. It can be run at once by starting a pipeline with that variable. |
+| `mirror-wiki` (`SCHEDULE=wiki`) | daily, 06:50 | Copies the wiki of the internal project to the public mirror and to the wiki of the GitHub copy (with the deploy key of `github-mirror`; the GitLab image sizes `{height=N}` are removed on the way). It can be run at once by starting a pipeline with that variable. |
 
 **On the host, outside the CI.** Several things run on the server itself, as unprivileged users: the builder of the per-AS files (`scripts/build-api.mjs`, every 15 minutes, from `cron`), the builder of the adoption numbers and the AS registry (`scripts/build-adoption.mjs`, once a day, from `cron`), the builders of the valleys (once a day) and of the validator comparison (every hour), and the notifier (`notifier/main.mjs`, an `rc` service). After a change to a file that they use, copy it to the host (and restart the notifier).
 
@@ -232,7 +232,8 @@ Four jobs run only from pipeline schedules, on the runner of the host that serve
 
 - The **internal project** (`internet_routing_sec/aspa-explorer`, members only) holds the development, the CI, the pipeline schedules, the wiki and the releases.
 - The **public project** (`Antonio-Prado/aspa-explorer`) is a read-only mirror: a push mirror copies `main` and the tags on every push (work-in-progress branches stay private); issues, merge requests and CI are switched off there.
-- The mirror copies the repository only. The job `publish-release` creates the release in both projects when a `v*` tag is pushed (those tags are protected), and `mirror-wiki` copies this wiki to the public one every day at 06:50 (`SCHEDULE=wiki`).
+- The mirror copies the repository only. The job `publish-release` creates the release in both projects when a `v*` tag is pushed (those tags are protected), and `mirror-wiki` copies this wiki to the public one and to GitHub every day at 06:50 (`SCHEDULE=wiki`).
+- **GitHub** (`Antonio-Prado/aspa-explorer`) is the copy where outsiders open issues and send pull requests. The job `github-mirror` (`scripts/mirror-github.sh`) force-pushes `main` and each tag to it with a deploy key that can write to that repository only; the GitHub workflow `release.yml` makes a release for each tag, which Zenodo archives. The links of the README point at the GitHub wiki, which is reachable from outside the department.
 - Both jobs use `MIRROR_TOKEN`, a project access token of the public project (scopes `api` and `write_repository`, role Maintainer; masked and protected CI variable). The same token is stored in the push mirror's address. It expires after one year: create a new token and update both.
 
 ## Logs of the web server
