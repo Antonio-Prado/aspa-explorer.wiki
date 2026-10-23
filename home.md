@@ -62,6 +62,8 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 ![The status page: availability by month and alerts](uploads/d90b3a079ff6d85a6fe1b940502f4836/status-months-light.jpg)
 
+![The Incidents page: the verdicts of the ASPAs on the routing incidents of one collector, by type](uploads/5c3a778cca491385255864090cc5fecc/incidents-dark.jpg)
+
 ## Project links
 
 - Repository: see the project home page (README, <a href="https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>, <a href="https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">contributing</a>, <a href="https://gitlab.dei.unipd.it/Antonio-Prado/aspa-explorer/-/blob/main/SECURITY.md" target="_blank" rel="noopener">security policy</a>)
