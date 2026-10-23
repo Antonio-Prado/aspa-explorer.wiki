@@ -229,6 +229,10 @@ For each incident the AS paths that it kept are checked with the downstream proc
 
 The types are those of the taxonomy of our survey of Internet routing security (Servillo et al., *IEEE Communications Surveys & Tutorials*, vol. 28, 2026, Sec. III, doi:10.1109/COMST.2026.3714569): route manipulation (PRH, ASM), routing consistency (VOL, DEG), policy violation (RLK, POL) and session-based (ATR). The page explains them in full, and a table says which of the 27 types the detectors observe and why the others are not. An ASPA judges the AS path: a wrong origin, flapping and mass withdrawals have little or no path and are not expected to be Invalid. The same numbers are in [JSON](https://aspa.ping6.it/api/v1/incidents.json).
 
+![The Incidents page: the tiles and the table of verdicts by type of incident, with the types of the survey under each class](uploads/5c3a778cca491385255864090cc5fecc/incidents-dark.jpg)
+
+![If more networks published an ASPA: the share of the incidents that would be Invalid against the share of the networks that publish, the biggest networks first or in random order](uploads/0f7bb9ff16616894dc5ef50a0872cdf0/incidents-chart-dark.jpg)
+
 **From allocation to ASPA.** For each RIR, region and economy: the AS numbers allocated, advertised in BGP and with an ASPA, with the share each step keeps, and the figures per million Internet users (World Bank data); by year of allocation and width of the number; and the ASPAs that name AS numbers that no registry has allocated. File: `/api/v1/resources.json`.
 
 **Valid routes by address space, IPv6 against IPv4.** The verdicts of the routes of the 30 collectors weighted by the addresses they cover (IPv6 in /48s), by number of ASes in the path, and the two families side by side with the ratio IPv6 / IPv4. Most routes are unknown because most networks have no ASPA yet.
