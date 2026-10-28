@@ -217,7 +217,7 @@ Under the title of the page, two small lines give the numbers of the project: ho
 
 ![Validators compared](uploads/d9651517f6f4b048d7eb485bcc5d6116/validators-dark.jpg)
 
-**Over time** is the chart of the places of valley through a peer or a customer and of gap, one point a day (`/api/v1/leaks-history.json`). It is one point a day since 17 October 2026; the days before were rebuilt afterwards from the table dumps of 00:00 UTC of each day, with the ASPAs as they were at the start of that day (the last state of the day before, replayed from the history of changes) and the relationships dataset of today, and a day that could not be rebuilt is missing. A change can come from the routes, from the ASPAs published that day or from the relationships dataset.
+**Over time** is the chart of the places of valley through a peer or a customer and of gap, one point a day (`/api/v1/leaks-history.json`). It is one point a day since 17 October 2026; the days from 1 September 2026 were rebuilt afterwards from the table dumps of 00:00 UTC of each day, with the ASPAs as they were at the start of that day (the last state of the day before, replayed from the history of changes) and the relationships dataset of its month, and a day that could not be rebuilt is missing. A change can come from the routes, from the ASPAs published that day or from the relationships dataset.
 
 ![Collectors compared, and RIPE RIS against RouteViews on the same places](uploads/955b1f8809babe2d13b271a92975ea4c/collectors-dark.jpg)
 
