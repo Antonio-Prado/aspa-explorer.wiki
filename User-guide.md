@@ -18,7 +18,7 @@ The home page has two sets of tabs. The first, **Look up an AS**, **Check an AS 
 
 Type an AS number in the box at the top and press **Look up**. All of these are accepted: `AS680`, `as 680` and `680`. AS numbers go up to 4294967295. Anything else shows a short hint instead of a result.
 
-The result has a header with the AS number and two outside links, *bgp.tools* and *RIPEstat*, that open in a new tab. Below it are two columns:
+The result has a header with the AS number and two outside links, *bgpthingy* and *RIPEstat*, that open in a new tab. Below it are two columns:
 
 **Its own ASPA**
 : The providers that this AS authorizes, shown as clickable chips. For each ASPA object the page also lists the RIR (the trust anchor it comes from), its validity period (*not before* to *not after*) and the repository address of the signed object. If the AS has not published an ASPA, the page says so: its upstream relationships cannot be verified.
