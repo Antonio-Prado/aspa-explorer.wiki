@@ -20,7 +20,7 @@ ASPA Explorer is built to be usable by everyone, including people who use a keyb
 
 - Tables and chips can be long: a large provider set or the long table are tiring to read with a screen reader. Use the lookup or the AS filter to narrow them down.
 - The results of the routes box (paths, neighbours, valleys) can be long. The hop-by-hop detail of a path opens under its row; the routes table can be narrowed by asking for a single prefix.
-- The outside links (bgp.tools, RIPEstat) and the validator's raw JSON are not under this project's control.
+- The outside links (bgpthingy, RIPEstat) and the validator's raw JSON are not under this project's control.
 
 ## Found a barrier?
 
