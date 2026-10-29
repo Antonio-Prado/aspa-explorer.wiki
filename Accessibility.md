@@ -2,7 +2,7 @@
 
 ASPA Explorer is built to be usable by everyone, including people who use a keyboard, a screen reader, magnification or high-contrast settings. The target is conformance with the [Web Content Accessibility Guidelines (WCAG) 2.1](https://www.w3.org/TR/WCAG21/) at level AA.
 
-**Status.** The pages have been checked with the axe-core automated testing tool in both the light and the dark theme (rules for WCAG 2.0, 2.1 and 2.2 level A and AA, plus best practices), with no issues reported. They have not been audited by an independent body or tested with screen-reader users, so there may be gaps that an automated tool cannot find.
+**Status.** The pages have been checked with the axe-core automated testing tool in both the light and the dark theme (rules for WCAG 2.0 and 2.1 level A and AA, plus best practices), with no issues reported. They have not been audited by an independent body or tested with screen-reader users, so there may be gaps that an automated tool cannot find.
 
 ## What is in place
 
@@ -18,7 +18,7 @@ ASPA Explorer is built to be usable by everyone, including people who use a keyb
 
 ## Known limitations
 
-- Tables and chips can be long: a large provider set or the long table are tiring to read with a screen reader. Use the lookup or the AS filter to narrow them down.
+- Tables and chips can be long: a large provider set is tiring to read with a screen reader. Use *+N more* only when you need it.
 - The results of the routes box (paths, neighbours, valleys) can be long. The hop-by-hop detail of a path opens under its row; the routes table can be narrowed by asking for a single prefix.
 - The outside links (bgpthingy, RIPEstat) and the validator's raw JSON are not under this project's control.
 
@@ -28,4 +28,4 @@ Please tell us: open an issue in the project repository, or write to antonio.pra
 
 ## For contributors
 
-Keep these properties when changing the page: every new control needs a visible label and focus style; new colours must pass the contrast check in both themes; chart items must stay focusable with a text label; anything that moves must respect `prefers-reduced-motion`. Run axe-core on the page in both themes (set `data-theme="dark"` on `<html>` for the dark one) before releasing.
+Keep these properties when changing the page: every new control needs a visible label and focus style; new colours must pass the contrast check in both themes; chart items must stay focusable with a text label; anything that moves must respect `prefers-reduced-motion`. `make a11y` runs axe-core and a check at 320 px on every page in both themes; the pipeline runs it on every push, and GitHub too.
