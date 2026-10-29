@@ -57,13 +57,13 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 ![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/847e99b4f46b94ca458ca93160d18201/share-light.jpg)
 
-![The routing registry of AS41327: the IRR object, CAIDA and the ASPA side by side](uploads/b2bda094b7d5a219e1abbb1462e614f1/irr-dark.jpg)
+![The routing registry of AS41327: the IRR object, CAIDA and the ASPA side by side](uploads/11ac8ae2a28bed12884ccce26e2a078e/irr-dark.jpg)
 
 ![Check many paths at once: the verdict and the reason for each path](uploads/92ab120414fc18366666675a05ac0894/bulk-dark.jpg)
 
 ![The status page: availability by month and alerts](uploads/d90b3a079ff6d85a6fe1b940502f4836/status-months-light.jpg)
 
-![The Incidents page: the verdicts of the ASPAs on the routing incidents of one collector, by type](uploads/5c3a778cca491385255864090cc5fecc/incidents-dark.jpg)
+![The Incidents page: the verdicts of the ASPAs on the routing incidents of one collector, by type](uploads/eaa64b8258db8d4c7dce18b118dfef96/incidents-dark.jpg)
 
 ## Project links
 
