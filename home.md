@@ -4,9 +4,9 @@
 
 Explore, check and follow the validated **ASPA** (Autonomous System Provider Authorization) objects of the RPKI, as seen by a [Routinator](https://github.com/NLnetLabs/routinator) validator: lookups, AS path and route checks, statistics, feeds, badges, an API and notifications.
 
-**Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **API:** <https://aspa.ping6.it/api.html> · **Statistics:** <https://aspa.ping6.it/statistics.html> · **Status:** <https://aspa.ping6.it/status.html> · **Validator:** <https://rpki.ping6.it/> · **Privacy:** <https://www.unipd.it/en/privacy>
+**Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **API:** <https://aspa.ping6.it/api.html> · **Statistics:** <https://aspa.ping6.it/statistics.html> · **Status:** <https://aspa.ping6.it/status.html> · **Incidents:** <https://aspa.ping6.it/incidents.html> · **Examples:** <https://aspa.ping6.it/examples.html> · **Validator:** <https://rpki.ping6.it/> · **Privacy:** <https://www.unipd.it/en/privacy>
 
-![Looking up AS680, with its history and the AS path check below](uploads/fc674a39382e6186f44b427c6c0d52a7/lookup-light.jpg)
+![Looking up AS680, with its history](uploads/fc674a39382e6186f44b427c6c0d52a7/lookup-light.jpg)
 
 ## In this wiki
 
@@ -22,7 +22,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 - Look up any AS: its own ASPA, every ASPA that names it as a provider, its history and the quality findings; every AS has a page of its own.
 - Check an AS path against the ASPA verification procedure, hop by hop, with the reason for a Valid, Unknown or Invalid verdict.
-- Check the routes that the RIPE RIS collectors see for a prefix or an AS: the prefixes against the ROAs, the AS paths against the ASPAs, the valleys that the ASPAs prove, with a *why?* that reads the registry and says whether it is probably a gap in an ASPA, which neighbours look like providers of the origin (read against its IRR object and CAIDA), and the tromboning, measured with a traceroute from twelve probes in its country.
+- Check the routes that the RIPE RIS collectors see for a prefix or an AS: the prefixes against the ROAs, the AS paths against the ASPAs, the valleys that the ASPAs prove, with a *why?* that reads the registry and says whether it is probably a gap in an ASPA, which neighbours look like providers of the origin (read against its IRR object and CAIDA), and the tromboning, measured with traceroutes from probes of Globalping and RIPE Atlas in its country.
 - Write your own ASPA with the examples page and its checker.
 
 **Follow**
@@ -34,13 +34,14 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 - Overview tiles; a statistics page with the charts of the ASPAs (over time, by RIR, providers per ASPA, most-named providers) and the adoption by size of the network, RIR and country, with the largest transit networks without an ASPA.
 - ASPA quality: checks that point at likely mistakes in the ASPAs (contradictions, private AS numbers, mutual providers, providers no collector sees, expiring objects).
+- The valleys of the day in the routes of 30 collectors, the invalid announcements as they happen, three validators compared, and an Incidents page that puts the ASPAs next to the routing incidents of one collector.
 - A status page, and a dot in the menu, with the freshness of each piece of data.
 - The whole list of ASPAs as a CSV or JSON download, for one RIR or all, and a public JSON API with an OpenAPI description.
 
 **The project**
 
 - English interface and guide, light and dark themes, keyboard operable (tabs included).
-- Plain code: a static page with no build step and small Node.js services with no packages; no cookies.
+- Plain code: a static page with no build step, small Node.js services with no npm packages and a small Python recorder for the Incidents page; no cookies.
 
 ![Statistics in the dark theme: ASPAs over time, stacked by RIR](uploads/28b14c59eef9404a48b716fe32156cae/statistics-dark.jpg)
 
@@ -66,7 +67,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 ## Project links
 
-- Repository: see the project home page (README, <a href="https://github.com/Antonio-Prado/aspa-explorer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>, <a href="https://github.com/Antonio-Prado/aspa-explorer/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">contributing</a>, <a href="https://github.com/Antonio-Prado/aspa-explorer/blob/main/SECURITY.md" target="_blank" rel="noopener">security policy</a>)
+- Repository: <a href="https://github.com/Antonio-Prado/aspa-explorer" target="_blank" rel="noopener">github.com/Antonio-Prado/aspa-explorer</a> (README, <a href="https://github.com/Antonio-Prado/aspa-explorer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>, <a href="https://github.com/Antonio-Prado/aspa-explorer/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">contributing</a>, <a href="https://github.com/Antonio-Prado/aspa-explorer/blob/main/SECURITY.md" target="_blank" rel="noopener">security policy</a>)
 - Releases: <a href="https://github.com/Antonio-Prado/aspa-explorer/releases" target="_blank" rel="noopener">https://github.com/Antonio-Prado/aspa-explorer/releases</a>
 - License: MIT
 
