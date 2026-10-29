@@ -243,7 +243,7 @@ The types are those of the taxonomy of our survey of Internet routing security (
 
 ![The Incidents page: the tiles and the table of verdicts by type of incident, with the types of the survey under each class](uploads/eaa64b8258db8d4c7dce18b118dfef96/incidents-dark.jpg)
 
-![If more networks published an ASPA: the share of the incidents that would be Invalid against the share of the networks that publish, the biggest networks first or in random order](uploads/eccc1a911e70b6162f3ace384d27aca1/incidents-chart-dark.jpg)
+![If more networks published an ASPA: the share of the incidents that would be Invalid against the share of the networks that publish, the networks with the most customers first or in random order](uploads/eccc1a911e70b6162f3ace384d27aca1/incidents-chart-dark.jpg)
 
 **From allocation to ASPA.** For each RIR, region and economy: the AS numbers allocated, advertised in BGP and with an ASPA, with the share each step keeps, and the figures per million Internet users (World Bank data); by year of allocation and width of the number; and the ASPAs that name AS numbers that no registry has allocated. File: `/api/v1/resources.json`.
 
