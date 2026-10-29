@@ -1,12 +1,12 @@
 # Deployment
 
-ASPA Explorer is a static page plus an nginx configuration that proxies two endpoints of a Routinator validator. Nothing else is needed on the server for the page itself; the per-AS API, badges and feeds need a small job, and the optional notifications a small service (see below).
+ASPA Explorer is a static page plus an nginx configuration that proxies three endpoints of a Routinator validator. Nothing else is needed on the server for the page itself; the per-AS API, badges and feeds need a small job, the statistics a few daily jobs, and the optional notifications, shared results and tests on RIPE Atlas two small services (see below).
 
 ## Requirements
 - nginx (any recent version; HTTP/2 and TLS 1.2+ as configured).
 - A Routinator instance whose HTTP(S) port is reachable from the web server, exposing `/jsonext`, `/api/v1/status` and `/api/v1/validity`.
 - A TLS certificate for the host name (for example from Let's Encrypt).
-- Optional pieces: Node.js 18 or later for the builders of the API and of the adoption numbers (and `bunzip2` for the latter), Node.js 22 or later for the notifier, which uses the built-in `node:sqlite`, and an outgoing port 25 or an SMTP relay for its mail.
+- Optional pieces: Node.js 18 or later for the builders of the API and of the adoption numbers (and `bunzip2` for the latter), Node.js 22.13 or later for the notifier, which uses the built-in `node:sqlite`, and for `watch-invalid.mjs`, which uses the built-in WebSocket, and an outgoing port 25 or an SMTP relay for its mail.
 
 ## Steps
 
@@ -15,13 +15,13 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
    - `deploy/nginx/aspa.conf` into nginx's `conf.d/`;
    - `deploy/nginx/rpki-proxy.conf` and `deploy/nginx/security-headers.conf` next to `nginx.conf`.
 
-   Adjust the listen IP (the example uses `192.0.2.10`), the server name, the certificate paths and the Routinator host in `rpki-proxy.conf`. The Content-Security-Policy in `security-headers.conf` allows `connect-src` to this host and to the hosts the pages ask from the browser (RIPEstat and the RIPE database, RIS Live, Globalping); nothing asks GitLab, which is not reachable from the Internet: the history and the changes are read from `/api/v1/archive/` on this host (see *The history of the ASPAs* below).
+   Adjust the listen IP (the example uses `192.0.2.10`), the server name, the certificate paths and the Routinator host in `rpki-proxy.conf`. The Content-Security-Policy in `security-headers.conf` allows `connect-src` to this host and to the hosts the pages ask from the browser (RIPEstat, the RIPE database, RIS Live, Globalping, RIPE Atlas and PeeringDB); nothing asks GitLab, which is not reachable from the Internet: the history and the changes are read from `/api/v1/archive/` on this host (see *The history of the ASPAs* below).
 3. **Write the build information** shown in the footer next to `index.html`:
 
    ```
    sh scripts/build-info.sh > build.json
    ```
-4. **Add the optional pieces** you want, described below: [the per-AS API, badges and feeds](#the-per-as-api-badges-and-feeds), [the adoption numbers](#the-adoption-numbers) and [the notifications](#notifications-optional). Without them the page works, and the endpoints that depend on them answer with an empty or generic reply.
+4. **Add the optional pieces** you want, described below: [the per-AS API, badges and feeds](#the-per-as-api-badges-and-feeds), [the adoption numbers](#the-adoption-numbers), [the notifications](#notifications-optional) and [the RIPE Atlas service](#the-ripe-atlas-service-optional). Without them the page works, and the endpoints that depend on them answer with an empty or generic reply.
 5. **Test and reload:** `nginx -t && nginx -s reload`.
 
 ## What the nginx configuration does
@@ -40,6 +40,10 @@ ASPA Explorer is a static page plus an nginx configuration that proxies two endp
 | `/api/v1/leaks.json`, `/api/v1/validators.json` | the table of valleys and the comparison of validators, files built by the two builders below (`alias` to `/var/db/aspa-gen/`) |
 | `/adoption.html` | a permanent redirect to `/statistics.html`, the name of the page before it also held the charts |
 | `/api/v1/subscriptions…` | proxies the notifier on the loopback interface (4 KB bodies, 20 requests a minute per visitor) |
+| `/api/v1/reports`, `/r/<id>` | the shared results, served by the notifier (the page of a result is `site/report.html`, found through `NOTIFY_SITE_DIR`) |
+| `/api/v1/atlas/…` | proxies the RIPE Atlas service on the loopback interface |
+| `/api/v1/archive/…` | the copy of the history files (see [The copy of the history](#the-copy-of-the-history)) |
+| `/api/v1/trends.json`, `/api/v1/resources.json`, `/api/v1/invalid.json`, `/api/v1/incidents.json`, `/api/v1/status-history.json`, `/api/v1/status-months.json`, `/datasets/` | the other files of the statistics, incidents and status pages, built by the jobs below |
 | `/client-ip` | returns the visitor's address as JSON, for the footer (behind a proxy, see [below](#behind-a-reverse-proxy-or-a-cdn)) |
 
 The data endpoints (`/data/aspas.json`, `/data/status.json` and the validity check) are cached for 2 minutes. The cache key is built on the rewritten URI, so parameters added by a client cannot bypass the cache. TLS to Routinator is verified. Security headers (Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`) come from `security-headers.conf`.
@@ -55,7 +59,8 @@ flowchart LR
     X2["RIR files, CAIDA"] -.-> BAD["build-adoption<br>daily"]
     X3["rpki-client<br>console, Cloudflare"] -.-> BV["build-validators<br>hourly"]
     N["the public site"] -.-> BS["build-status<br>every 15 min"]
-    BA & BL & BAD & BV & BS --> F[("JSON files<br>served by nginx")]
+    X4["RIS Live"] -.-> BW["watch-invalid<br>every 10 min"]
+    BA & BL & BAD & BV & BS & BW --> F[("JSON files<br>served by nginx")]
     click BA "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-per-as-api-badges-and-feeds"
     click BAD "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-adoption-numbers"
     click BL "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-valley-and-validator-builders"
@@ -81,7 +86,7 @@ Run it from cron every 15 minutes as an unprivileged user that owns that directo
 node scripts/build-adoption.mjs /var/db/aspa-gen/adoption.json /var/db/aspa-gen/cache
 ```
 
-The same run writes `asn-registry.json` next to it: the country and registry of every AS seen in BGP, which the page uses to choose the country of the probes of the tromboning measurement (`/api/v1/asn-registry.json`). If the file is missing, the adoption page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
+The same run writes `asn-registry.json` next to it: the country and registry of every AS seen in BGP, which the page uses to choose the country of the probes of the tromboning measurement (`/api/v1/asn-registry.json`). If the file is missing, the statistics page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
 
 ## The valley and validator builders
 
@@ -103,17 +108,19 @@ The history of the valleys can be filled in backwards: `node scripts/build-leaks
 node scripts/build-validators.mjs /var/db/aspa-gen/validators.json
 ```
 
-If a file is missing, its Statistics section and its line on the Status page show an error and everything else works. The browser also connects to `stat.ripe.net`, `api.globalping.io` and `wss://ris-live.ripe.net` (the `connect-src` of the content security policy in `deploy/nginx/security-headers.conf`).
+If a file is missing, its Statistics section and its line on the Status page show an error and everything else works. The browser also connects to `stat.ripe.net`, `rest.db.ripe.net`, `api.globalping.io`, `atlas.ripe.net`, `www.peeringdb.com` and `wss://ris-live.ripe.net` (the `connect-src` of the content security policy in `deploy/nginx/security-headers.conf`).
 
 ## The incidents pipeline
 
-The **Incidents** page has its own small pipeline on the host. The service `aspa_stream` (`deploy/freebsd/aspa_stream`, installed as `/usr/local/etc/rc.d/aspa_stream`, with `aspa_stream_enable="YES"`) runs `tools/data_scripts/stream.py` as `aspagen` and writes one file for each UTC day, `records_<epoch>.jsonl.gz`, in `/var/db/aspa-data/incoming` (about 1 GB a day). The daily job `scripts/run-incidents.sh` (cron, as `aspagen`, 02:30 local time, under `lockf`) moves the closed files, refreshes the ROAs from Routinator and points `incident.py` at the newest CAIDA relationships of the adoption job, runs `tools/data_scripts/incident.py` (which keeps its state between runs), and then runs `scripts/build-incidents.mjs`, which writes `/var/db/aspa-gen/incidents.json` (aggregates, served as `/api/v1/incidents.json`) and a file with the verdict of each incident that is not published. It needs `python3.12` and `py312-websocket-client` (`pkg install py312-websocket-client`). Reading a day of updates takes hours (about 2,000 updates a second), which is why the job takes a lock. The record files are kept 3 days and the incident files 30.
+The **Incidents** page has its own small pipeline on the host. The service `aspa_stream` (`deploy/freebsd/aspa_stream`, installed as `/usr/local/etc/rc.d/aspa_stream`, with `aspa_stream_enable="YES"`) runs `tools/data_scripts/stream.py` as an unprivileged user and writes one file for each UTC day, `records_<epoch>.jsonl.gz`, in `/var/db/aspa-data/incoming` (about 1 GB a day). The daily job `scripts/run-incidents.sh` (cron, as the same user, 02:30 local time, under `lockf`) moves the closed files, refreshes the ROAs from Routinator and points `incident.py` at the newest CAIDA relationships of the adoption job, runs `tools/data_scripts/incident.py` (which keeps its state between runs), and then runs `scripts/build-incidents.mjs`, which writes `/var/db/aspa-gen/incidents.json` (aggregates, served as `/api/v1/incidents.json`) and a file with the verdict of each incident that is not published. It needs `python3.12` and `py312-websocket-client` (`pkg install py312-websocket-client`). Reading a day of updates can take a few hours, which is why the job takes a lock. The record files are kept 3 days and the incident files 30.
 
-Copy `stream.py`, `incident.py`, `extra_detectors.py` (imported by `incident.py`) and `run-incidents.sh` to `/usr/local/libexec/aspa-data/` when they change, and `build-incidents.mjs` (with `build-leaks.mjs`, which it imports) and `rib-links.mjs` (with `mrt.mjs`) to the scripts directory of `aspa-gen`; restart `aspa_stream` after a change to `stream.py`. The data scripts are a corrected copy of `internet_routing_sec/data_scripts`, with the extensions of `extra_detectors.py`: keep the common part in step.
+Copy `stream.py`, `incident.py`, `extra_detectors.py` (imported by `incident.py`) and `run-incidents.sh` to `/usr/local/libexec/aspa-data/` when they change, and `build-incidents.mjs` (with `build-leaks.mjs`, which it imports) and `rib-links.mjs` (with `mrt.mjs`) to the scripts directory of `aspa-gen`; restart `aspa_stream` after a change to `stream.py`. The data scripts are a corrected copy of the research scripts of the project (`data_scripts`), with the extensions of `extra_detectors.py`: keep the common part in step.
 
 ## The copy of the history
 
-The pages read the history of the ASPAs (`history.json`, `events.json`, `visibility.json`) from `/api/v1/archive/`, not from GitLab, which is not reachable from the Internet. `scripts/fetch-archive.mjs` copies the three files from the `history` branch every ten minutes (cron, as `aspagen`, into `/var/db/aspa-gen/archive`) and nginx serves them (`location ~ ^/api/v1/archive/...`). If the history stops, look at `/var/db/aspa-gen/archive.log` first.
+The pages read the history of the ASPAs (`history.json`, `events.json`, `visibility.json`) from `/api/v1/archive/`, not from GitLab, which is not reachable from the Internet. `scripts/fetch-archive.mjs` copies the three files from the `history` branch every ten minutes (cron, as an unprivileged user, into `/var/db/aspa-gen/archive` in the example) and nginx serves them (`location ~ ^/api/v1/archive/...`).
+
+On an instance of your own the history branch of this project is not reachable: build the files with `tools/backfill-history.py` (see [Rebuilding the history](#rebuilding-the-history)) and `scripts/log-snapshot.mjs`, serve them, and point `ASPA_BRANCH` (build-api), `ARCHIVE_PROJECT` (fetch-archive), `TRENDS_EVENTS` (build-trends) and the `/changes.atom` location at them.
 
 ## The status history
 
@@ -143,9 +150,11 @@ node scripts/watch-invalid.mjs /var/db/aspa-gen 540
 
 nginx serves `resources.json` and `invalid.json` under `/api/v1/` (see `deploy/nginx/aspa.conf`). If a file is missing, its section of the statistics page says so and everything else works.
 
+Three more builders: `scripts/build-trends.mjs` (once a day: the networks with an ASPA month by month, `trends.json`, read by the statistics page and by `/embed.html`), `scripts/build-dataset.mjs` (once a month: the dated snapshot under `/datasets/`) and `scripts/build-root-sites.mjs` (run by hand: `site/data/root-sites.json`, the instances of the DNS root servers whose place is confirmed, for the check of the probes of the tromboning test).
+
 ## Notifications (optional)
 
-The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes (and the by-AS valleys file, read from `LEAKS_BY_AS`, default `http://127.0.0.1:8080/api/v1/leaks-by-as.json`, for the subscriptions that ask for places of valley; an older database gets the `leaks` column by itself), announces a change when two polls in a row show it, and sends it to the subscribers; it also serves the subscription API on `127.0.0.1:8090`. It needs Node.js 22 (it uses the built-in `node:sqlite`), runs as an unprivileged user and keeps its data (subscriptions, a secret for the links, the DKIM key) in one directory.
+The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes (and the by-AS valleys file, read from `LEAKS_BY_AS`, default `http://127.0.0.1:8080/api/v1/leaks-by-as.json`, for the subscriptions that ask for places of valley; an older database gets the `leaks` column by itself), announces a change when two polls in a row show it, and sends it to the subscribers; it also serves the subscription API and the shared results on `127.0.0.1:8090`. It needs Node.js 22.13 or later (it uses the built-in `node:sqlite`), runs as an unprivileged user and keeps its data (subscriptions, a secret for the links, the DKIM key) in one directory.
 
 1. Create a service user and a data directory it alone can read (`/var/db/aspa-notify`, mode 700).
 2. Install `notifier/*.mjs` and `site/history.js` so that `notifier/` and `site/` are siblings, for example in `/usr/local/libexec/aspa-notify/`.
@@ -153,7 +162,7 @@ The notifier (`notifier/main.mjs`) polls the ASPA data every ten minutes (and th
 4. **Service.** On FreeBSD copy `deploy/freebsd/aspa_notify` to `/usr/local/etc/rc.d/`, add `aspa_notify_enable="YES"` to `/etc/rc.conf` and `service aspa_notify start`. The variable that names the service user is `aspa_notify_runas`: it must not be called `aspa_notify_user`, because `rc.subr` would then run `daemon` itself as that user and the pid file could not be written.
 5. **nginx.** The `/api/v1/subscriptions` location of `deploy/nginx/aspa.conf` forwards the visitor's address in `X-Real-IP`; the notifier trusts it only because it listens on the loopback interface.
 
-The settings are environment variables listed at the top of `notifier/main.mjs`: the database and key paths, the DKIM selector and domain, the sender and reply-to addresses, the site address, the data address and the polling interval. Webhooks are called only on `https` addresses whose host name resolves to public addresses (no address literals, no private or reserved ranges, no redirects, five seconds at most); the connection goes to the address that was checked. Limits: 10 subscription requests an hour per visitor, 20 subscriptions per address, 500 per AS, and a few hundred messages an hour overall; unconfirmed requests are deleted after two days, and a webhook that fails five deliveries in a row is switched off. The logs are in `/var/log/aspa-notify.log` and carry no addresses. `GET /api/v1/subscriptions/health` tells whether the last reads of the data worked; the status page uses it.
+The settings are environment variables listed at the top of `notifier/main.mjs`: the database and key paths, the DKIM selector and domain, the sender and reply-to addresses, the site address, the data address and the polling interval. Webhooks are called only on `https` addresses whose host name resolves to public addresses (no address literals, no private or reserved ranges, no redirects; it gives up after five seconds of silence or 15 seconds in all); the connection goes to the address that was checked. Limits: 10 subscription requests an hour per visitor, 20 subscriptions per address, 500 per AS, and a few hundred messages an hour overall; unconfirmed requests are deleted after two days. A message that cannot be delivered is tried again after 10 minutes, 30 minutes, 1 hour and 2 hours and dropped after two days; a subscription, e-mail or webhook, that fails five deliveries in a row is switched off, and deleted after thirty days. The logs are in `/var/log/aspa-notify.log` and carry no addresses. `GET /api/v1/subscriptions/health` tells whether the last reads of the data worked; the status page uses it.
 
 A subscription and the announcement of a change, as a UML sequence diagram: the address is confirmed first, and a change is announced only when it is seen twice, so that a flap does not send mail.
 
@@ -189,6 +198,10 @@ sequenceDiagram
     end
 ```
 
+## The RIPE Atlas service (optional)
+
+The tromboning test can create its traceroutes on RIPE Atlas, with the credits of an account of yours. `atlas/main.mjs` listens on `127.0.0.1:8095` (`ATLAS_PORT`) and reads the key of the account (permission to schedule measurements) from a file that only its user can read (`ATLAS_KEY_FILE`). It checks that the target is inside a prefix that the AS announces, chooses the probes and creates the measurements, within six tests an hour for each visitor, 150 a day in all and three at a time; the browser reads the results from RIPE Atlas itself. Install `atlas/` and `site/traceroute.js` so that `atlas/` and `site/` are siblings, run it as an unprivileged user (on FreeBSD with `deploy/freebsd/aspa_atlas`) and route `/api/v1/atlas/` to it as in `deploy/nginx/aspa.conf`. Without it the test uses Globalping only.
+
 ## Behind a reverse proxy or a CDN
 
 If the site, or the validator, sits behind a reverse proxy or a CDN, three things need attention:
@@ -202,27 +215,27 @@ If the site, or the validator, sits behind a reverse proxy or a CDN, three thing
 1. Update `CHANGELOG.md` and `site/version.json` (they must match; CI checks it) and the `?v=` parameter on the asset links in the HTML pages.
 2. Commit and push to `main`; wait for the pipeline.
 3. Deploy the changed files and refresh `build.json`. If a script or a style changed, change its `?v=` too: a CDN in front of the site keeps assets by address and would keep serving the old file. Copy to the host the files that the builders and the notifier use.
-4. Tag `vX.Y.Z`, push the tag and create the release with the changelog entry as notes.
+4. Tag `vX.Y.Z` and push the tag after the pipeline of `main` is green: the pipeline creates the releases in both GitLab projects and on GitHub, with the changelog entry as notes.
 
 ## Checks
-`make check` runs the same checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`, every page), the nginx configuration test (with a throwaway certificate, on unprivileged ports), the version consistency check, a security lint of the browser code (ESLint rules that forbid `innerHTML`, `eval` and similar) and the unit tests (`make test`): the ASPA path verification, the API and adoption builders, the evidence and traceroute readings, the checks of the status page and the notifier. The pipeline also scans the whole git history for secrets with gitleaks (`make secrets`).
+`make check` runs the same checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`, every page), the nginx configuration test (with a throwaway certificate, on unprivileged ports), the version consistency check, a security lint of the browser code (ESLint rules that forbid `innerHTML`, `eval` and similar) and the unit tests (`make test`): the ASPA path verification, the API and adoption builders, the evidence and traceroute readings, the checks of the status page and the notifier. The pipeline also scans the whole git history for secrets with gitleaks (`make secrets`) and runs the accessibility test (`make a11y`: axe-core and a check at 320 px on every page, in the light and the dark theme), which also runs on GitHub.
 
 ## Scheduled jobs
 
-Four jobs run only from pipeline schedules, on the runner of the host that serves the page. Pipeline schedules set the variable `SCHEDULE`; the same jobs can be started by hand from *Build > Pipelines > Run pipeline* with that variable.
+Four jobs run only from pipeline schedules (times in Rome time), on the runner of the host that serves the page. Pipeline schedules set the variable `SCHEDULE`; the same jobs can be started by hand from *Build > Pipelines > Run pipeline* with that variable.
 
 | Job | When | What it does |
 |---|---|---|
 | `host-package-audit` (`SCHEDULE=audit`) | weekly, Monday 06:00 | Runs `pkg audit` on the host, base system included. It fails, and GitLab sends the pipeline-failure email, when an installed package has a known vulnerability for which the repository already offers a fix; vulnerabilities without a fix yet only produce a warning. |
-| `aspa-snapshot` (`SCHEDULE=snapshot`) | daily, 06:30 | Logs the number of ASPAs, provider ASes, the split per RIR and the coverage (the ASes seen by the RIPE RIS collectors that have an ASPA) as a run of the project's model experiment (*Analyze > Model experiments*), and in one commit on the protected `history` branch adds the day's row to `history.json`, the day's changes to `events.json` rebuilds `changes.atom` (the Atom feed) and writes `visibility.json` (the ASes of the ASPAs that the RIPE RIS collectors do not see, for the quality checks); the pages read them from `/api/v1/archive/`, a copy that `fetch-archive.mjs` makes on the host every ten minutes. The job needs a token that can write to the repository, which `MLFLOW_TOKEN` does. |
+| `aspa-snapshot` (`SCHEDULE=snapshot`) | daily, 06:30 | Logs the number of ASPAs, provider ASes, the split per RIR and the coverage (the ASes seen by the RIPE RIS collectors that have an ASPA) as a run of the project's model experiment (*Analyze > Model experiments*), and in one commit on the protected `history` branch adds the day's row to `history.json` and the day's changes to `events.json`, rebuilds `changes.atom` (the Atom feed) and writes `visibility.json` (the ASes of the ASPAs that the RIPE RIS collectors do not see, for the quality checks); the pages read them from `/api/v1/archive/`, a copy that `fetch-archive.mjs` makes on the host every ten minutes. The job needs a token that can write to the repository, which `MLFLOW_TOKEN` does. |
 | `history-refresh` (`SCHEDULE=history`) | hourly, at minute 20 | Runs `scripts/log-snapshot.mjs --history-only`: only the `history` branch, so that a new ASPA shows in the history of its AS and in the Atom feed within the hour and not the next morning. It replays the state of the day before, adds the day's changes to `events.json`, rebuilds `changes.atom` and updates the day's row in `history.json`, keeping the coverage figures that the daily run wrote in it. It makes no model experiment run and no RIPEstat call, and commits nothing when nothing changed. An ASPA that appears and disappears between two runs leaves no event. It needs the same token as the snapshot. |
 | `mirror-wiki` (`SCHEDULE=wiki`) | daily, 06:50 | Copies the wiki of the internal project to the public mirror and to the wiki of the GitHub copy (with the deploy key of `github-mirror`; the GitLab image sizes `{height=N}` are removed on the way). It can be run at once by starting a pipeline with that variable. |
 
-**On the host, outside the CI.** Several things run on the server itself, as unprivileged users: the builder of the per-AS files (`scripts/build-api.mjs`, every 15 minutes, from `cron`), the builder of the adoption numbers and the AS registry (`scripts/build-adoption.mjs`, once a day, from `cron`), the builders of the valleys (once a day) and of the validator comparison (every hour), and the notifier (`notifier/main.mjs`, an `rc` service). After a change to a file that they use, copy it to the host (and restart the notifier).
+**On the host, outside the CI.** Several things run on the server itself, as unprivileged users: from `cron`, the builders of the per-AS files and of the status history (every 15 minutes), the live watcher of the invalid announcements and the copy of the history (every ten minutes), the comparison of the validators (every hour), the adoption numbers and the AS registry, the valleys, the numbers over time, the resources and the incidents (once a day) and the dated snapshot (once a month); from `rc`, the notifier, the RIPE Atlas service and the recorder of the Incidents page. After a change to a file that they use, copy it to the host with the site modules it requires, and restart the service that uses it.
 
 **Host setup for the audit.** `pkg audit` reads a vulnerability database that must be refreshed by root. `deploy/freebsd/pkg-audit-refresh` does it daily (cron file `deploy/freebsd/pkg-audit-refresh.cron`) and records the time of the last successful check; the job complains when that check is older than four days. Job logs are visible to project members only, because they list the packages installed on the host.
 
-**Credentials.** The model experiments API does not accept the CI job token, so the snapshot job (and the hourly history job, which writes to the branch) uses a project access token (scope `api`, role Developer, limited to this project) stored as the masked and protected CI variable `MLFLOW_TOKEN`. It expires after one year: create a new one and update the variable before then.
+**Credentials.** The model experiments API does not accept the CI job token, so the snapshot job (and the hourly history job, which writes to the branch) uses a project access token stored as the masked and protected CI variable `MLFLOW_TOKEN`. It expires after one year: create a new one and update the variable before then.
 
 ## Rebuilding the history
 
@@ -230,11 +243,11 @@ Four jobs run only from pipeline schedules, on the runner of the host that serve
 
 ## Repositories and publication
 
-- The **internal project** (`internet_routing_sec/aspa-explorer`, members only) holds the development, the CI, the pipeline schedules, the wiki and the releases.
-- The **public project** (`Antonio-Prado/aspa-explorer`) is a read-only mirror: a push mirror copies `main` and the tags on every push (work-in-progress branches stay private); issues, merge requests and CI are switched off there.
-- The mirror copies the repository only. The job `publish-release` creates the release in both projects when a `v*` tag is pushed (those tags are protected), and `mirror-wiki` copies this wiki to the public one and to GitHub every day at 06:50 (`SCHEDULE=wiki`).
+- The **internal project** (members only) holds the development, the CI, the pipeline schedules, the wiki and the releases.
+- The **public project** (`Antonio-Prado/aspa-explorer`) is a read-only mirror: a push mirror copies the protected branches, `main` and `history`, and the tags on every push (work-in-progress branches stay private); issues, merge requests and CI are switched off there.
+- The mirror copies the repository only. The job `publish-release` creates the release in both projects when a `v*` tag is pushed (those tags are protected), and `mirror-wiki` copies this wiki to the public one and to GitHub every day at 06:50 Rome time (`SCHEDULE=wiki`).
 - **GitHub** (`Antonio-Prado/aspa-explorer`) is the copy where outsiders open issues and send pull requests. The job `github-mirror` (`scripts/mirror-github.sh`) force-pushes `main` and each tag to it with a deploy key that can write to that repository only; the GitHub workflow `release.yml` makes a release for each tag, which Zenodo archives. The links of the README point at the GitHub wiki, which is reachable from outside the department.
-- Both jobs use `MIRROR_TOKEN`, a project access token of the public project (scopes `api` and `write_repository`, role Maintainer; masked and protected CI variable). The same token is stored in the push mirror's address. It expires after one year: create a new token and update both.
+- Both jobs use `MIRROR_TOKEN`, a project access token of the public project kept as a masked and protected CI variable. It expires after one year, together with the token of the push mirror: renew both.
 
 ## Logs of the web server
 
