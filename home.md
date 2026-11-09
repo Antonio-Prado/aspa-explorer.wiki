@@ -34,7 +34,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 - Overview tiles; a statistics page with the charts of the ASPAs (over time, by RIR, providers per ASPA, most-named providers) and the adoption by size of the network, RIR and country, with the largest transit networks without an ASPA.
 - ASPA quality: checks that point at likely mistakes in the ASPAs (contradictions, private AS numbers, mutual providers, providers no collector sees, expiring objects).
-- The valleys of the day in the routes of 30 collectors, the invalid announcements as they happen, three validators compared, and an Incidents page that puts the ASPAs next to the routing incidents of one collector.
+- The valleys of the day in the routes of 33 collectors, the invalid announcements as they happen, three validators compared, the validator as a router sees it (an independent RTR client follows the Routinator and the Fort of the site and two public caches, with an anomaly detector on the syncs), and an Incidents page that puts the ASPAs next to the routing incidents of one collector.
 - A status page, and a dot in the menu, with the freshness of each piece of data.
 - The whole list of ASPAs as a CSV or JSON download, for one RIR or all, and a public JSON API with an OpenAPI description.
 
