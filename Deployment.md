@@ -60,12 +60,14 @@ flowchart LR
     X3["rpki-client<br>console, Cloudflare"] -.-> BV["build-validators<br>hourly"]
     N["the public site"] -.-> BS["build-status<br>every 15 min"]
     X4["RIS Live"] -.-> BW["watch-invalid<br>every 10 min"]
-    BA & BL & BAD & BV & BS & BW --> F[("JSON files<br>served by nginx")]
+    X5["RAVEN rtr monitor<br>(an RTR client)"] -.-> BR["build-rtr<br>every 5 min"]
+    BA & BL & BAD & BV & BS & BW & BR --> F[("JSON files<br>served by nginx")]
     click BA "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-per-as-api-badges-and-feeds"
     click BAD "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-adoption-numbers"
     click BL "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-valley-and-validator-builders"
     click BV "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-valley-and-validator-builders"
     click BS "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-status-history"
+    click BR "https://github.com/Antonio-Prado/aspa-explorer/wiki/Deployment#the-rtr-monitor-optional"
 ```
 
 ## The per-AS API, badges and feeds
@@ -201,6 +203,18 @@ sequenceDiagram
 ## The RIPE Atlas service (optional)
 
 The tromboning test can create its traceroutes on RIPE Atlas, with the credits of an account of yours. `atlas/main.mjs` listens on the Unix socket `/var/run/aspa-atlas/atlas.sock` (`ATLAS_SOCKET`, set by the rc script; without it, on `127.0.0.1:8095`, `ATLAS_PORT`) and reads the key of the account (permission to schedule measurements) from a file that only its user can read (`ATLAS_KEY_FILE`). It checks that the target is inside a prefix that the AS announces, chooses the probes and creates the measurements, within six tests an hour for each visitor (an IPv6 /64 is one visitor), 150 measurements a day in all (a refused request does not count) and three at a time; the browser reads the results from RIPE Atlas itself. Install `atlas/` and `site/traceroute.js` so that `atlas/` and `site/` are siblings, run it as an unprivileged user (on FreeBSD with `deploy/freebsd/aspa_atlas`) and route `/api/v1/atlas/` to it as in `deploy/nginx/aspa.conf`. Without it the test uses Globalping only.
+
+## The RTR monitor (optional)
+
+A router does not read the JSON export of the validator: it keeps an RTR session with it. The section *The validator as a router sees it* of the statistics page, the check *RTR session with the validator* of the status page and the alerts on its anomalies come from the telemetry of an independent RTR client, `raven rtr monitor` of [RAVEN](https://github.com/nokia/bgp-routing-security-monitor) (Nokia, BSD-3-Clause, a Go program: build it from its source at a tagged version with `go build ./cmd/raven`). It connects to the RTR port of the validator (RTR version 2 carries the ASPAs; for Routinator, `rtr-listen`, which should be reachable from this host and from nothing else), writes one NDJSON record for each session event, sync and anomaly of its detector, keeps the baseline of the detector in a JSON snapshot and can expose Prometheus metrics on a local port. Run it as an unprivileged user that owns its directory (on FreeBSD with `deploy/freebsd/raven_rtr`, which sets the cache, the files in `/var/db/raven` and the metrics on `127.0.0.1:9595`); the directory must be readable by the user of the builders.
+
+`scripts/build-rtr.mjs` sums the telemetry up as one JSON; run it every five minutes as the user of the other builders:
+
+```
+node scripts/build-rtr.mjs /var/db/aspa-gen/rtr.json
+```
+
+Environment: `RTR_TELEMETRY` (the NDJSON file, default `/var/db/raven/rtr-telemetry.ndjson`), `RTR_METRICS` (the Prometheus endpoint, default `http://127.0.0.1:9595/metrics`; empty to do without it, and then the session is judged from the last event of the file), `ASPA_DATA` (the JSON export, whose count of ASPAs is put next to the one over RTR) and `RTR_CACHE` (the name of the cache shown on the page). nginx serves the file as `/api/v1/rtr.json` (see `deploy/nginx/aspa.conf`). The detector says nothing before it has seen 100 syncs; after a week or so of telemetry, `raven rtr seed-baseline --input <the NDJSON file> --output <the snapshot>` builds its baseline from what was recorded, so that a restart does not start from zero. Without the monitor the section, the check and the alerts say that the data is not available, and everything else works.
 
 ## Behind a reverse proxy or a CDN
 
