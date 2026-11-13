@@ -49,21 +49,21 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 ![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/1141a94f86e789fb71744831b00eb865/pathcheck-dark.jpg)
 
-![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/55c7a451b94f8488421e52b4baa793a9/routes-dark.jpg)
+![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/afe703d9e6b6a14b5a420a127979436f/routes-dark.jpg)
 
-![The ASPA quality section: errors, warnings and notes](uploads/3cb27dc8f5444bf9598d5ff810194462/quality-dark.jpg)
+![The ASPA quality section: errors, warnings and notes](uploads/8d0a30db0934fc7c1b793937aacef80a/quality-dark.jpg)
 
-![Adoption: the largest transit networks without an ASPA](uploads/c9b4e1b08b8265c750bfdcd5dc8033c0/adoption-dark.jpg)
+![Adoption: the largest transit networks without an ASPA](uploads/3bae9430a6756b0bf8de487ac27e8999/adoption-dark.jpg)
 
-![The neighbours of AS41327, read against its IRR object and CAIDA](uploads/7d179aebcfc5d3fcdaac168ad57c4216/neighbours-dark.jpg)
+![The neighbours of AS41327, read against its IRR object and CAIDA](uploads/760a33b5a4a14ff92501a0b27317b8ae/neighbours-dark.jpg)
 
-![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/847e99b4f46b94ca458ca93160d18201/share-light.jpg)
+![Share and follow: page, feed and JSON of an AS, and the notification form](uploads/2b5ebb2fc611eb2e0d7a3fb7f5fc7fba/share-light.jpg)
 
-![The routing registry of AS41327: the IRR object, CAIDA and the ASPA side by side](uploads/11ac8ae2a28bed12884ccce26e2a078e/irr-dark.jpg)
+![The routing registry of AS41327: the IRR object, CAIDA and the ASPA side by side](uploads/c28f3e07cdd2db3fec6340775d1d717b/irr-dark.jpg)
 
-![Check many paths at once: the verdict and the reason for each path](uploads/92ab120414fc18366666675a05ac0894/bulk-dark.jpg)
+![Check many paths at once: the verdict and the reason for each path](uploads/080ce69e75af79df04405548c14124e6/bulk-dark.jpg)
 
-![The status page: availability by month and alerts](uploads/d90b3a079ff6d85a6fe1b940502f4836/status-months-light.jpg)
+![The status page: availability by month and alerts](uploads/43c19a7ab900cbe7e86f55dd2d6d327a/status-months-light.jpg)
 
 ![The Incidents page: the verdicts of the ASPAs on the routing incidents of one collector, by type](uploads/6925dbf03d44b451d78900be94eec7bc/incidents-dark.jpg)
 
