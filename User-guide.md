@@ -42,7 +42,7 @@ An `AS0 · no transit providers` chip is not a link. It is the way an AS declare
 
 **A quick look at any AS.** A click on the name of an AS, in a table, a list of providers or a path, opens a small window with what the site knows about it: whether it publishes an ASPA and with which providers, how many ASPAs name it as a provider, whether the route collectors see it, the findings on its ASPA and its last change, with a link to its page. The names in the window open the next one. <kbd>Escape</kbd> closes it; a click with <kbd>Ctrl</kbd>, <kbd>Cmd</kbd> or <kbd>Shift</kbd> goes straight to the page of the AS, as before. The window asks this site for one small file (`/api/v1/as/<number>`) and nothing else.
 
-![The quick look at AS3356: no ASPA, named as a provider by 196 ASPAs, seen in BGP](uploads/87b204d8474a3699aeba0bfc226e831a/peek-light.jpg)
+![The quick look at AS3356: no ASPA, named as a provider by 229 ASPAs, seen in BGP](uploads/ea061c605a6e7b0353de2c93e738f93e/peek-light.jpg)
 
 ## The overview
 
@@ -95,17 +95,17 @@ Limits: repeated ASes (prepending) are removed before checking; paths with an AS
 
 **Many paths at once.** Under the form, *Check many paths at once* takes one path on each line (for example the paths of a `show bgp` printed by a script; a prefix in front of a path is kept in the table; empty lines and lines starting with `#` are skipped, up to 5000 lines) and gives the verdict and a few words of reason for each, with the totals. The table can be downloaded as CSV or JSON; nothing is sent anywhere for that, it is made in your browser.
 
-![Check many paths at once: the verdict and the reason for each path, and the totals](uploads/92ab120414fc18366666675a05ac0894/bulk-dark.jpg)
+![Check many paths at once: the verdict and the reason for each path, and the totals](uploads/080ce69e75af79df04405548c14124e6/bulk-dark.jpg)
 
 **Sharing a result.** *Share this result*, under the result of a path check, of many paths or of the comparison of IPv4 and IPv6, turns it into a link such as `https://aspa.ping6.it/r/0123456789abcdef0123456789abcdef` that you can send to a colleague or cite. The page of the link shows the result as it was, with the time and the data it was computed with, and, except for many paths, a link to run the same check again with today's data.
 
-![A shared result: the summary, the table of paths and the note that the result is frozen and not signed](uploads/88ff0f3d3c0ff197e969d98f9142e9a9/report-dark.jpg)
+![A shared result: the summary, the table of paths and the note that the result is frozen and not signed](uploads/6bdb5ab6d8fd7d5fb3e172d0f33c8a07/report-dark.jpg)
 
 What is kept is exactly what the page sends when you press the button: a title, a few sentences and a table, written by the page and checked by the service (plain text only, up to 500 table rows and 200 KB). It is kept for 30 days and then deleted. Anybody who has the link can read it, so do not share a result you would not show. The service does not store the address of the visitor: it only counts it in memory, 20 links an hour, to limit abuse. The link is not signed and the service cannot check what it is sent: a report is what its author wrote, and anybody can write one, so treat it as a claim and run the check again to see the real result. The report is also available as JSON at `/api/v1/reports/<id>`.
 
 ## Checking the routes seen in BGP
 
-![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/55c7a451b94f8488421e52b4baa793a9/routes-dark.jpg)
+![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/afe703d9e6b6a14b5a420a127979436f/routes-dark.jpg)
 
 The **Routes seen in BGP** tab takes a prefix (`193.0.0.0/21`), an address (`193.0.0.1`, alone or as a /32 or /128: the routes of the most specific prefix that covers it) or an AS number (`AS3333`), fetches the routes that the [RIPE RIS](https://ris.ripe.net/) route collectors saw at the last reading of RIPEstat, and applies the ASPA verification to every distinct AS path. For an AS the routes are the ones it originates.
 
@@ -117,7 +117,7 @@ Above the paths, **Origin validation (ROAs)** checks every distinct prefix and o
 
 Above the table of the paths, the **neighbours of the origin** table lists the AS right before the origin in each path, how many routes go through it, whether the origin's ASPA lists it and how many of its routes are valid or unknown; a note under it names the neighbours that carry invalid routes, and another the providers that the ASPA lists but the routes do not show. Its **Evidence** column that says which of them look like providers of the origin, judged from the routes themselves. A button above the table, **Read what the registry says about these neighbours**, asks the RIPE database for the IRR object of the origin (one request, only when you press it) and reads it next to CAIDA, and the column is rewritten for every neighbour: *confirmed* (listed in the ASPA, and the IRR object, CAIDA or the routes say that it is a provider), *only the ASPA* (listed, and nobody else says so), *probably missing* (not listed, and the IRR object declares it as transit, or three sources agree), *maybe missing* (not listed, one source says it), or *not a provider?* (not listed, and the object describes it as a peer, a customer or an exchange point). The sources, and the objections, are written under the label, and a sentence says which providers the ASPA seems to miss. It is a reading, not a verdict: an IRR object is what its owner declared, and CAIDA infers from the routes.
 
-![The neighbours of AS41327 after reading the registry](uploads/7d179aebcfc5d3fcdaac168ad57c4216/neighbours-dark.jpg)
+![The neighbours of AS41327 after reading the registry](uploads/760a33b5a4a14ff92501a0b27317b8ae/neighbours-dark.jpg)
 
 A neighbour counts as a provider when the route of the origin passes through it up to a Tier-1 network (the clique of the CAIDA relationships, which changes rarely): a peer, or a provider that is not asked to carry the route upwards, passes upwards only the routes that it learned from its customers, so a route that reaches a Tier-1 through a neighbour means that the origin is that neighbour's customer. A Tier-1 next to the origin is not a provider by position alone (Tier-1 networks peer with some others): it needs another Tier-1 on its left. Paths of two ASes say nothing, because the left AS is only the network that feeds the collector, and exchange-point ASes are left out of the paths. *Provider* means seen by at least three feeders and on at least a fifth of the informative paths, out of at least five paths of three ASes or more (with fewer, no label is given); *weak* means seen, but by fewer feeders or on a smaller share (a route leak can fake a little of it). **No evidence is not proof of a peer**: the collectors see only part of the Internet. When the ASPA of the origin does not list a neighbour with strong evidence, the page says so. The routes are the last table dump of the collectors, up to eight hours old.
 
@@ -125,21 +125,21 @@ When the ASPAs prove a path wrong, a **Valleys seen now** table groups the paths
 
 The **why?** button next to each place reads what else is known about the hops that the ASPAs refuse (each is a customer and an AS that its ASPA does not list as a provider): the IRR objects of the ASes on both sides of each hop that the ASPAs refuse (asked of the RIPE database when you press it), CAIDA, and the paths that RIPEstat sees before the customer. It says *probably a gap in an ASPA* (the IRR object of the customer declares the provider as transit, or the provider's object announces ANY to it and CAIDA or RIPEstat agree), *possibly* (some evidence, with the objection written), *an exchange-point AS in the valley*, *nothing read here explains it* (not an accusation: it can still be an ASPA that misses a provider nobody declared, a leak or a forged path) or *not enough data*. It tries the ASPA of the customer with the provider added and says whether the path would stop being a valley, names who to ask, notes when the valley touches the AS that reports the path to the collector (which only listens, so nothing says that it passed the route on), and lists every hop with what the ASPAs, the IRR objects and CAIDA say about it.
 
-![The table of valleys with the reading of one place](uploads/c5e36125a06e3d0fef8cff446b625971/valley-why-dark.jpg)
+![The table of valleys with the reading of one place](uploads/05be25b4e9789d88b63cc76ae63b27df/valley-why-dark.jpg)
 
-![A starting point for the ASPA of AS12779](uploads/a16772faa10887be360f4a3d35a06f60/suggest-dark.jpg)
+![A starting point for the ASPA of AS12779](uploads/e1b94c9ab682a6180e5693943fe336d8/suggest-dark.jpg)
 
 For an AS, **A starting point for the ASPA** follows the neighbours table: the providers with strong evidence are proposed (the ones the ASPA already lists stay, whether the routes show them or not, because a backup provider is invisible), the neighbours with weak evidence are only a lead to check by hand, and a field with the list is ready to copy. It is a proposal from what the collectors see, not a verdict: only the holder of the AS knows its upstreams. Check it with the checker of the examples page and publish it as that page explains.
 
 **The routing registry (IRR).** Under the quality of the ASPA, *Routing registry (IRR)* reads the `aut-num` object of the AS and sets what its owner declared there next to the ASPA. A press on the button asks the RIPE database (`rest.db.ripe.net`) from your browser for the object of that AS number, and for the mirrors of the other registries that it serves (ARIN, APNIC, AFRINIC, LACNIC, JPIRR and RADB); nothing is asked before, and the RIPE NCC sees your address as any site you visit does. The page reads the import and export lines with the remarks that tell the sections: a neighbour that the AS accepts `ANY` from, in a part called transit, upstream or provider, is a **transit provider**; one that it announces `ANY` to, and does not accept `ANY` from, is a **customer** (a part called customers is not enough); one that it accepts `ANY` from and announces only a set of prefixes to, with no part to say what it is, is a **probable transit provider** (an exchange-point route server looks the same, so the exchange-point ASes of CAIDA are left out); an AS named only by `import-via` or `export-via` is an **intermediary**, in practice the route server of an exchange point; the others, which exchange sets of prefixes in both directions, are shown as *sets of prefixes only* and not as peers, because the object cannot tell a peer from a private link or from a service that is bought, such as DDoS scrubbing.
 
-![The routing registry of AS41327: the transit providers its aut-num declares, the intermediaries, and the IRR object, CAIDA and the ASPA side by side](uploads/11ac8ae2a28bed12884ccce26e2a078e/irr-dark.jpg)
+![The routing registry of AS41327: the transit providers its aut-num declares, the intermediaries, and the IRR object, CAIDA and the ASPA side by side](uploads/c28f3e07cdd2db3fec6340775d1d717b/irr-dark.jpg)
 
 Next to it a table puts side by side the providers of the AS according to the object, to [CAIDA](https://www.caida.org/catalog/datasets/as-relationships/) (which infers the relationships from the routes, in a file rebuilt once a day) and to the ASPA, and says where two of the three agree against the third: when the object and CAIDA both call a neighbour a provider and the ASPA does not list it, the ASPA is the likeliest to be incomplete. It then says which transit providers of the object are not in the ASPA (the ASPA may miss a provider) and which providers of the ASPA the object does not call transit (the object may be out of date, or the ASPA may list more than it should). Without the sections of the remarks, a neighbour accepted from `ANY` is only a candidate, because a route server is accepted from `ANY` too. An object says what its owner declared and when; it is not a contract; and some registries (ARIN, for instance) keep only the name, with no import or export lines, which is said instead of guessing.
 
-![Tromboning of AS41327: the result, and a row for each probe of Globalping and RIPE Atlas in Italy](uploads/bda8afd1b4a97671e26e3f5ef0dde18b/tromboning-dark.jpg)
+![Tromboning of AS41327: the result, and a row for each probe of Globalping and RIPE Atlas in Italy](uploads/143097beb60c93e116b454ba72d04d63/tromboning-dark.jpg)
 
-![Tromboning over IPv4 and IPv6 on the same probes: the reading of each family first, then the comparison](uploads/821556f91505ea34bb34db38382c73b7/tromboning-pair-dark.jpg)
+![Tromboning over IPv4 and IPv6 on the same probes: the reading of each family first, then the comparison](uploads/33e8f280f7b5f4fda2ab871c5ff1978e/tromboning-pair-dark.jpg)
 
 Above the table of the paths, the **Tromboning** box measures whether the route to the AS trombones. In the literature (Edmundson, Ensafi, Feamster and Rexford at Princeton, after Obar and Clement) a route trombones when it starts and ends in the same country but goes far away on the way, which they measure with traceroutes; it is a matter of geography and delay, and it has nothing to do with valleys: a perfectly valid path can trombone. BGP cannot tell it, and the country where an AS is registered is not where it works, so the page does not guess: the probes start in the country where the AS is registered (a menu lets you choose another one, and then the page gives the delays without a reading, because the bands are for two points of one country), which is an approximation and sometimes a bold one (an AS can work elsewhere, or in several countries, and the address that is measured may not be in that country; then a long delay is the distance, not a trombone), and the measurement below tells.
 
@@ -159,7 +159,7 @@ Above the table of the paths, the **Tromboning** box measures whether the route 
 - **Anchors of RIPE Atlas**: the probes of RIPE Atlas ping up to three anchors of the country and one near each of eleven points of the world (a probe that is elsewhere shows it with a round trip too short to an anchor near where it really is); the probes of Globalping ping up to seven of them (three in the country, four in the world) if you tick the box under the button, which costs up to seven more measurements of your address for each probe. Margin 100 km.
 - **Root servers, for the probes of RIPE Atlas**: the method of Izhikevich and others. Every probe of RIPE Atlas asks each DNS root server for `hostname.bind` every four minutes (public built-in measurements), and the name of the instance carries the code of its city or airport. Only the instances that the anchors confirm are used, and only the naming schemes of the operators are read (a resolver or a firewall that answers in their place is ignored; G, D and I are not read). Margin 300 km, because the place of an instance is read from the code of its city.
 
-![Live updates going through AS9002, each with its ASPA verdict](uploads/2317e0fce2b09061743da0b5297ce34a/live-dark.jpg)
+![Live updates going through AS9002, each with its ASPA verdict](uploads/36222f48c7f9b6e999d3a1a8b0db9fe0/live-dark.jpg)
 
 **Watch the updates live.** For an AS, a panel opens a connection from your browser to [RIPE RIS Live](https://ris-live.ripe.net/) and checks every announcement with the ASPAs as it arrives, for the routes the AS originates or for the routes that go through it. It stops after five minutes or 300 announcements. RIPE sees your address, as for any site you visit; nothing goes through this site.
 
@@ -167,13 +167,13 @@ Above the table of the paths, the **Tromboning** box measures whether the route 
 
 ## The neighbourhood graph
 
-![The neighbourhood graph of AS12779 with the neighbours that the routes show](uploads/032dc99b9ff01199d4dd55b3d6292a89/graph-dark.jpg)
+![The neighbourhood graph of AS12779 with the neighbours that the routes show](uploads/756ef2b7dd4e4011e6349737797e9cb6/graph-dark.jpg)
 
 On the page of an AS, under the routing registry, **Show its neighbourhood as a graph** draws the providers of its ASPA above it and the ASes whose ASPA names it as a provider below it (an AS on both sides is a single red box: the two list each other). A row shows as many ASes as fit, up to nine, and a *+N more* box for the others. **Add the neighbours that the routes show** reads the routes and draws, on the right, the six most seen neighbours that the graph does not show yet, with the evidence about each: *looks like a provider, not in its ASPA*, or weak or no evidence. If every neighbour seen is already in the graph, the page says there is nothing to add.
 
 ## What if the ASPA listed other providers?
 
-![What if the ASPA of AS12779 listed the proposed providers: the routes valid, unknown and invalid before and after, and the paths whose verdict changes](uploads/86269fcdae8739fc95e62cd01f3d97d2/whatif-dark.jpg)
+![What if the ASPA of AS12779 listed the proposed providers: the routes valid, unknown and invalid before and after, and the paths whose verdict changes](uploads/6fc40bcdc09621699ae6c76f574972f4/whatif-dark.jpg)
 
 For an AS, under the proposal of the ASPA, *What if the ASPA of ASn listed…* repeats the check of the routes above as if the ASPA of that AS had the providers you type (the proposal is already in the box; `AS0` alone means no provider). Every other ASPA stays as published. It shows the routes that would be valid, unknown and invalid, before and after, and the paths whose verdict changes, most routes first. A route through a provider that you leave out becomes Invalid for the networks that check ASPAs, so it is the test to run before publishing. It checks the routes the collectors see now, from the same view as the table; it does not know the routes that only exist for customers or peers that the collectors do not see.
 
@@ -183,13 +183,13 @@ For an AS, under the proposal of the ASPA, *What if the ASPA of ASn listed…* r
 
 The changes since 12 October 2023 were reconstructed from the daily output of the RIPE NCC RPKI repository archive; since 16 October 2026 they come from the validator behind the page, which can show a brief disappearance when a repository was unreachable. The list is brought up to date every hour, so a new ASPA appears in the history within the hour. An ASPA that already existed on 12 October 2023 is shown as new on that day.
 
-![Compare two dates for AS12779](uploads/e536dd938ad60c9d4df790a21ab920e2/compare-dark.jpg)
+![Compare two dates for AS12779](uploads/d9f28ce136c58d9403774932c7b03e40/compare-dark.jpg)
 
 On the page of an AS, **Compare two dates** shows what changed for it between two days: the providers its ASPA added or dropped, the ASPAs that began or stopped naming it as a provider and, for the days that have a file, the places of valley that involve it (the daily files of the last 60 days are kept). The state is the one at the end of each day.
 
 ## ASPA quality
 
-![The ASPA quality section: errors, warnings and notes](uploads/3cb27dc8f5444bf9598d5ff810194462/quality-dark.jpg)
+![The ASPA quality section: errors, warnings and notes](uploads/8d0a30db0934fc7c1b793937aacef80a/quality-dark.jpg)
 
 The **ASPA quality** section runs checks on every ASPA listed on the page and shows how many ASPAs have an **error** (something that cannot be right), a **warning** (very likely worth fixing) or a **note** (worth a look). Each group opens into the list of ASPAs, with a short explanation of why it matters.
 
@@ -208,7 +208,7 @@ In the **Routes seen in BGP** tab, the table of the **neighbours** of the origin
 
 ## Statistics
 
-![The Adoption page: the largest transit networks without an ASPA](uploads/c9b4e1b08b8265c750bfdcd5dc8033c0/adoption-dark.jpg)
+![The Adoption page: the largest transit networks without an ASPA](uploads/3bae9430a6756b0bf8de487ac27e8999/adoption-dark.jpg)
 
 The Adoption page (<https://aspa.ping6.it/statistics.html>) first has the chart of the ASPAs, **ASPAs over time** (daily since October 2023; stacked by RIR, or the total, the provider ASes, the median providers per ASPA, the no-provider ASPAs or the coverage, over the whole history, the last 12 months or the last 90 days, with a logarithmic scale and a download of the daily data as CSV or JSON); **ASPAs by RIR**, **providers per ASPA** and the **most-named providers** are under *Go deeper*. Then it answers who has an ASPA and who has not. The base is the set of networks (ASes) that the RIPE RIS collectors see in BGP; *coverage* is the share of them with a valid ASPA. It is shown:
 
@@ -219,23 +219,23 @@ The Adoption page (<https://aspa.ping6.it/statistics.html>) first has the chart 
 
 **Networks with an ASPA over time.** A chart of how many networks have an ASPA, month by month since the first one, for all of them, for each RIR or for a country (where the AS number was registered; an ASPA of a network that is not seen in BGP counts as unknown). The numbers are replayed from the events of the history and rebuilt once a day (`/api/v1/trends.json`). Under the chart is the HTML to show the same chart on another page: `/embed.html?country=IT` or `/embed.html?rir=ripe` in an iframe. The menu lists every RIR, AFRINIC included; the line of a RIR with no ASPA yet runs along zero.
 
-![Networks with an ASPA over time for Italy, with the HTML to embed the chart in another page](uploads/5b9c7228ef461be166d532b2d28a7f3c/trends-dark.jpg)
+![Networks with an ASPA over time for Italy, with the HTML to embed the chart in another page](uploads/8abaeb17cbf6fd24e0d2df4918a74b42/trends-dark.jpg)
 
 ![The Right now page: one number for each of its four parts above the tabs, and the share of invalid announcements by hour with the value of the hour under the pointer](uploads/d95df0f8a53af6326a00b86ac0af6845/now-dark.jpg)
 
 The [Right now page](https://aspa.ping6.it/now.html) has four tabs. Above them there is one number for each part (the share of invalid announcements, the places of valley, how many ASPAs are the same in all the validators, how many RTR caches are connected), and pressing one opens its tab. On its line charts the pointer marks the nearest hour, and a small box says its value and its time.
 
-![Valleys today](uploads/9fa39ccaea53b9619ace1eba23562125/leaks-dark.jpg)
+![Valleys today](uploads/7eb96de92a0d22399ad1c522118f8438/leaks-dark.jpg)
 
 Under the title of the page, two small lines give the numbers of the project: how many networks have an ASPA and how many changes to ASPAs have been recorded since 12 October 2023; and, for the routes of today, how many were checked and from how many collectors and feeder networks, the shares of valid, unknown and invalid ones, the places of valley and the routes checked in all the days of the history. A *feeder* is a network that sends its routes to a collector; one that feeds several collectors counts once.
 
 **Valleys today.** Every route of 33 collectors (nineteen of RIPE RIS: rrc00, 01, 03, 04, 05, 06, 07, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23 and 25; fourteen of RouteViews, the other large collection project, with other peers: Oregon, route-views3 and 4, London, Palo Alto, Tokyo, New York, Perth, Atlanta, Singapore, Johannesburg, São Paulo, Sydney and Equinix; several hundred million routes in the table dumps, read once a day) is checked with the downstream ASPA verification. Places of valley are grouped by the two ASes it lies between, and told apart: a *valley through a peer or a customer* when the first AS after the climb is a peer or a customer of the one before it (CAIDA relationships; the route may have been passed on when it should not have been, or an ASPA or a relationship may be missing), a *gap in an ASPA* when it is a provider, which most likely means an ASPA that forgets a real provider. Available as `/api/v1/leaks.json`.
 
-![Validators compared](uploads/d9651517f6f4b048d7eb485bcc5d6116/validators-dark.jpg)
+![Validators compared](uploads/6a45ee4b048b037ace89f4588d50c0f6/validators-dark.jpg)
 
 **Places of valley over time** is the chart of the places of valley through a peer or a customer and of the gaps in ASPAs, one point a day (`/api/v1/leaks-history.json`). It is one point a day since 17 October 2026; the days from 1 September 2026 were rebuilt afterwards from the table dumps of 00:00 UTC of each day, with the ASPAs as they were at the start of that day (the last state of the day before, replayed from the history of changes) and the relationships dataset of its month, and a day that could not be rebuilt is missing. A change can come from the routes, from the ASPAs published that day or from the relationships dataset.
 
-![Collectors compared, and RIPE RIS against RouteViews on the same places](uploads/955b1f8809babe2d13b271a92975ea4c/collectors-dark.jpg)
+![Collectors compared: the places of valley that each collector sees](uploads/0fa33669accb7f71d1b6b632b431fdf4/collectors-dark.jpg)
 
 **Collectors compared** has one bar for each of the 33 collectors, coloured by project (RIPE RIS or RouteViews), for the figure chosen in the menu: the places of valley it sees, the places that only that collector sees, its invalid routes as a share of the routes it reads, its feeder networks, or the routes it reads. A collector that sees many places alone has peers that the others do not have. **RIS and RouteViews on the same places** tells the same places apart by who sees them (only RIS, both, only RouteViews), for all the places, for the valleys through a peer or a customer, for the gaps in ASPAs and for the places seen by three feeders or more. A place that only one project sees is not wrong: it can come from a peer that the other does not have, or from a leak that lasts a few hours, because the tables are taken at different times.
 
@@ -253,25 +253,25 @@ The types are those of the taxonomy of our survey of Internet routing security (
 
 ![The Incidents page: the tiles and the table of verdicts by type of incident, with the types of the survey under each class](uploads/6925dbf03d44b451d78900be94eec7bc/incidents-dark.jpg)
 
-![If more networks published an ASPA: the share of the incidents that would be Invalid against the share of the networks that publish, the networks with the most customers first or in random order](uploads/eccc1a911e70b6162f3ace384d27aca1/incidents-chart-dark.jpg)
+![If more networks published an ASPA: the share of the incidents that would be Invalid against the share of the networks that publish, the networks with the most customers first or in random order](uploads/51b22b84ea438641746dda99d29f71dd/incidents-chart-dark.jpg)
 
 **From allocation to ASPA.** For each RIR, region and economy: the AS numbers allocated, advertised in BGP and with an ASPA, with the share each step keeps, and the figures per million Internet users (World Bank data); by year of allocation and width of the number; and the ASPAs that name AS numbers that no registry has allocated. File: `/api/v1/resources.json`.
 
 **Valid routes by address space, and IPv6 and IPv4 side by side.** The routes of the 33 collectors again, with two other ways of counting them. *Valid routes by address space and by length of the path* weighs each route by the addresses it covers (IPv6 in /48s) instead of counting it once, and tells the verdicts apart by the number of ASes in the path; the same space seen by several collectors counts each time. *IPv6 and IPv4 side by side* puts the two families in one table with the ratio IPv6 / IPv4: routes, origin ASes, shares of valid, unknown and invalid routes, the valid share of the address space, and the average length of the AS path, also weighted by address space. Most routes are unknown because most networks have no ASPA yet; only a route whose every hop is covered by an ASPA is valid.
 
-![Valid routes by address space and by length of the AS path, with a bar of the three verdicts for each length](uploads/80e454ffb5e91bf7e7e6967d32a3e216/coverage-dark.jpg)
+![Valid routes by address space and by length of the AS path, with a bar of the three verdicts for each length](uploads/3999c527cf1b033b998d6357b0afa9ab/coverage-dark.jpg)
 
 **Invalid announcements, as they happen.** A sample of the RIPE RIS Live stream, checked with ASPA: the share of invalid announcements by hour for 14 days, the profile and the origins and prefixes with the most invalid announcements. File: `/api/v1/invalid.json`, updated every ten minutes.
 
 ## Writing your ASPA
 
-![The examples page: a checker that reviews a list of providers](uploads/13f64f1a5bd6c15b418e3efe7d33d568/examples-light.jpg)
+![The examples page: a checker that reviews a list of providers](uploads/69e12d2920dc07755c9cdc7e03cb0e63/examples-light.jpg)
 
 The examples page (<https://aspa.ping6.it/examples.html>) explains what to put in an ASPA (list every provider, backups included; list providers only, never peers or customers, and the route server of an exchange point only when it puts its own AS number in the paths) with six cases, the common mistakes and a checker: type your AS number and the providers you intend to list, and it points out contradictions (AS0 with other providers, an AS as its own provider, private numbers) and compares your list with the ASPA that is published now. The check runs in your browser; it also asks this site for the ASPA that is published now, and resting the pointer on an AS number asks RIPEstat for its name.
 
 ## Status
 
-![The status page: each part of the service with its state](uploads/c268faad030a18a965a7ef6fa188388a/status-light.jpg)
+![The status page: each part of the service with its state](uploads/7a9d15040a5efe12b565b45ad3b61f17/status-light.jpg)
 
 The status page (<https://aspa.ping6.it/status.html>, the last item of the menu at the top) shows when each part was last updated: the validator, the per-AS files of the API, the daily history, the BGP visibility file used by the quality checks, the adoption numbers, the valleys of the day (table dumps), the comparison of the validators, the RTR session with the validator and the notification service. A part is *late* when it is older than expected and *down* when it is much older or does not answer. The page checks from your browser, so it shows what you would get, and refreshes every minute. The same checks give the **dot next to Status in the menu** of every page: green when all the checks are green, red when all are red, orange otherwise (a late check counts as not green).
 
@@ -301,11 +301,11 @@ sequenceDiagram
 
 **Availability by month** sums it up: for each month the share of the checks that found each part OK, kept for good (the chart above keeps 90 days), with the number of checks recorded and what share of a full month that is, so that a month with gaps is not mistaken for a perfect one. A period in which nothing was measured can be marked as such: its parts are then taken as OK, and the page says when. The numbers are in `/api/v1/status-months.json`. Under it, *Alerts* subscribes you to a message when a part becomes late or down and when it is back to OK (see *Notifications*).
 
-![Availability by month of each part of the service, and the form to be alerted when a part becomes late or down](uploads/d90b3a079ff6d85a6fe1b940502f4836/status-months-light.jpg)
+![Availability by month of each part of the service, and the form to be alerted when a part becomes late or down](uploads/43c19a7ab900cbe7e86f55dd2d6d327a/status-months-light.jpg)
 
 ## Sharing, badges, feeds and the API
 
-![Share and follow: page, feed and JSON of an AS, notification form and badge](uploads/847e99b4f46b94ca458ca93160d18201/share-light.jpg)
+![Share and follow: page, feed and JSON of an AS, and the notification form](uploads/2b5ebb2fc611eb2e0d7a3fb7f5fc7fba/share-light.jpg)
 
 Every AS has a page of its own, `https://aspa.ping6.it/as/AS8283`: it is the same page, already showing that AS, so it can be bookmarked or linked. Under each result, **Share and follow** has the links to that page, to an **Atom feed** of its changes (its own ASPA, and the ASPAs of others that add or drop it as a provider, so a provider can follow who starts to name it) and to the **JSON** of the AS, and **Add the badge to your site** gives a small image, with Markdown and HTML to paste, that shows the state of its ASPA and how many providers it lists.
 
