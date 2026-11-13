@@ -88,7 +88,7 @@ Run it from cron every 15 minutes as an unprivileged user that owns that directo
 node scripts/build-adoption.mjs /var/db/aspa-gen/adoption.json /var/db/aspa-gen/cache
 ```
 
-The same run writes `asn-registry.json` next to it: the country and registry of every AS seen in BGP, which the page uses to choose the country of the probes of the tromboning measurement (`/api/v1/asn-registry.json`). If the file is missing, the statistics page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
+The same run writes `asn-registry.json` next to it: the country and registry of every AS seen in BGP, which the page uses to choose the country of the probes of the tromboning measurement (`/api/v1/asn-registry.json`). If the file is missing, the Adoption page shows an error and everything else works. The sizes come from CAIDA data: keep its acknowledgement (the page and the guide carry it).
 
 ## The valley and validator builders
 
@@ -98,7 +98,7 @@ The same run writes `asn-registry.json` next to it: the country and registry of 
 node scripts/build-leaks.mjs /var/db/aspa-gen/leaks.json
 ```
 
-Every route gets the verdict of the downstream procedure (`classify`, the same as `verify()` without the lists of hops): valid only when every hop is attested, unknown when some hop has no ASPA, invalid when the ramps do not meet. `leaks.json` has the `families` of IPv4 and IPv6 as well: routes and address span by verdict (IPv4 in addresses, IPv6 in /48s), origin ASes, average length of the path, and the same by number of ASes in the path. (Until 1.32.0 the routes without ASPA along the path were counted as valid.) `leaks.json` also has, for each collector, the routes it reads, the invalid ones, its feeder networks, the places of valley it sees and the places that only it sees (`collectors`), and the same places told apart by who sees them, RIS only, both or RouteViews only (`comparison`). The statistics page draws them.
+Every route gets the verdict of the downstream procedure (`classify`, the same as `verify()` without the lists of hops): valid only when every hop is attested, unknown when some hop has no ASPA, invalid when the ramps do not meet. `leaks.json` has the `families` of IPv4 and IPv6 as well: routes and address span by verdict (IPv4 in addresses, IPv6 in /48s), origin ASes, average length of the path, and the same by number of ASes in the path. (Until 1.32.0 the routes without ASPA along the path were counted as valid.) `leaks.json` also has, for each collector, the routes it reads, the invalid ones, its feeder networks, the places of valley it sees and the places that only it sees (`collectors`), and the same places told apart by who sees them, RIS only, both or RouteViews only (`comparison`). The Right now page draws them.
 
 Besides `leaks.json`, the same run writes `leaks-by-as.json` (the places of valley that involve each AS, seen by at least three feeders), `leaks-history.json` (one row of totals a day) and `leaks-days/YYYYMMDD.json` (the by-AS file of each of the last 60 days); nginx serves them as `/api/v1/leaks-by-as.json`, `/api/v1/leaks-history.json` and `/api/v1/leaks-by-as/YYYYMMDD.json` (see `deploy/nginx/aspa.conf`).
 
@@ -150,9 +150,9 @@ node scripts/build-resources.mjs /var/db/aspa-gen/resources.json /var/db/aspa-ge
 node scripts/watch-invalid.mjs /var/db/aspa-gen 540
 ```
 
-nginx serves `resources.json` and `invalid.json` under `/api/v1/` (see `deploy/nginx/aspa.conf`). If a file is missing, its section of the statistics page says so and everything else works.
+nginx serves `resources.json` and `invalid.json` under `/api/v1/` (see `deploy/nginx/aspa.conf`). If a file is missing, its section of the Adoption or of the Right now page says so and everything else works.
 
-Three more builders: `scripts/build-trends.mjs` (once a day: the networks with an ASPA month by month, `trends.json`, read by the statistics page and by `/embed.html`), `scripts/build-dataset.mjs` (once a month: the dated snapshot under `/datasets/`) and `scripts/build-root-sites.mjs` (run by hand: `site/data/root-sites.json`, the instances of the DNS root servers whose place is confirmed, for the check of the probes of the tromboning test).
+Three more builders: `scripts/build-trends.mjs` (once a day: the networks with an ASPA month by month, `trends.json`, read by the Adoption page and by `/embed.html`), `scripts/build-dataset.mjs` (once a month: the dated snapshot under `/datasets/`) and `scripts/build-root-sites.mjs` (run by hand: `site/data/root-sites.json`, the instances of the DNS root servers whose place is confirmed, for the check of the probes of the tromboning test).
 
 ## Notifications (optional)
 
@@ -206,7 +206,7 @@ The tromboning test can create its traceroutes on RIPE Atlas, with the credits o
 
 ## The RTR monitor (optional)
 
-A router does not read the JSON export of the validator: it keeps an RTR session with it. The section *The validator as a router sees it* of the statistics page, the check *RTR session with the validator* of the status page and the alerts on its anomalies come from the telemetry of an independent RTR client, `raven rtr monitor` of [RAVEN](https://github.com/nokia/bgp-routing-security-monitor) (Nokia, BSD-3-Clause, a Go program: build it from its source at a tagged version with `go build ./cmd/raven`). It connects to the RTR port of the validator (RTR version 2 carries the ASPAs; for Routinator, `rtr-listen`, which should be reachable from this host and from nothing else), writes one NDJSON record for each session event, sync and anomaly of its detector, keeps the baseline of the detector in a JSON snapshot and can expose Prometheus metrics on a local port. Run it as an unprivileged user that owns its directory (on FreeBSD with `deploy/freebsd/raven_rtr`, which sets the cache, the files in `/var/db/raven` and the metrics on `127.0.0.1:9595`); the directory must be readable by the user of the builders.
+A router does not read the JSON export of the validator: it keeps an RTR session with it. The section *The validator as a router sees it* of the Right now page, the check *RTR session with the validator* of the status page and the alerts on its anomalies come from the telemetry of an independent RTR client, `raven rtr monitor` of [RAVEN](https://github.com/nokia/bgp-routing-security-monitor) (Nokia, BSD-3-Clause, a Go program: build it from its source at a tagged version with `go build ./cmd/raven`). It connects to the RTR port of the validator (RTR version 2 carries the ASPAs; for Routinator, `rtr-listen`, which should be reachable from this host and from nothing else), writes one NDJSON record for each session event, sync and anomaly of its detector, keeps the baseline of the detector in a JSON snapshot and can expose Prometheus metrics on a local port. Run it as an unprivileged user that owns its directory (on FreeBSD with `deploy/freebsd/raven_rtr`, which sets the cache, the files in `/var/db/raven` and the metrics on `127.0.0.1:9595`); the directory must be readable by the user of the builders.
 
 `scripts/build-rtr.mjs` sums the telemetry up as one JSON; run it every five minutes as the user of the other builders:
 
