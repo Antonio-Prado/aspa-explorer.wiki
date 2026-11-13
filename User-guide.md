@@ -56,9 +56,9 @@ An `AS0 · no transit providers` chip is not a link. It is the way an AS declare
 | **AS0 ASPAs** | ASPAs whose only provider is `AS0`: the customer declares that it has no transit providers. |
 | **Coverage** | The share of the ASes seen by the RIPE RIS route collectors that have an ASPA, with the number of ASes underneath. |
 
-### The charts, on the statistics page
+### The charts, on the Adoption page
 
-The charts are on the [Adoption page](https://aspa.ping6.it/statistics.html). The links under its title go to its parts; who has an ASPA, by size of the network and by RIR, is in two tabs, and each box under *Go deeper* says the question it answers.
+The charts are on the [Adoption page](https://aspa.ping6.it/statistics.html). The links under its title go to its parts; who has an ASPA, by size of the network and by RIR, is in two tabs, and each box under *Go deeper* says the question it answers. *ASPAs by RIR*, *Providers per ASPA* and *Most-named providers* are in the first of those boxes, *The ASPAs by RIR and by provider*.
 
 | Chart | Meaning |
 |---|---|
@@ -208,9 +208,9 @@ In the **Routes seen in BGP** tab, the table of the **neighbours** of the origin
 
 ## Statistics
 
-![The statistics page: the largest transit networks without an ASPA](uploads/c9b4e1b08b8265c750bfdcd5dc8033c0/adoption-dark.jpg)
+![The Adoption page: the largest transit networks without an ASPA](uploads/c9b4e1b08b8265c750bfdcd5dc8033c0/adoption-dark.jpg)
 
-The statistics page (<https://aspa.ping6.it/statistics.html>, formerly the adoption page) first has the charts of the ASPAs: **ASPAs over time** (daily since October 2023; stacked by RIR, or the total, the provider ASes, the median providers per ASPA, the no-provider ASPAs or the coverage, over the whole history, the last 12 months or the last 90 days, with a logarithmic scale and a download of the daily data as CSV or JSON), **ASPAs by RIR**, **providers per ASPA** and the **most-named providers**. Then it answers who has an ASPA and who has not. The base is the set of networks (ASes) that the RIPE RIS collectors see in BGP; *coverage* is the share of them with a valid ASPA. It is shown:
+The Adoption page (<https://aspa.ping6.it/statistics.html>) first has the chart of the ASPAs, **ASPAs over time** (daily since October 2023; stacked by RIR, or the total, the provider ASes, the median providers per ASPA, the no-provider ASPAs or the coverage, over the whole history, the last 12 months or the last 90 days, with a logarithmic scale and a download of the daily data as CSV or JSON); **ASPAs by RIR**, **providers per ASPA** and the **most-named providers** are under *Go deeper*. Then it answers who has an ASPA and who has not. The base is the set of networks (ASes) that the RIPE RIS collectors see in BGP; *coverage* is the share of them with a valid ASPA. It is shown:
 
 - **by size of the network**, from the *customer cone*: the networks that one reaches through its customers, counting those of its customers' customers and so on, taken from the [CAIDA AS Relationships dataset](https://www.caida.org/catalog/datasets/as-relationships/). A network with no customers is a *stub*. The cone is inferred from observed routes, so it is an estimate and tends to be generous for large networks;
 - **by RIR**, the registry where the AS number was registered (from the delegation files of the five RIRs), which is not always the trust anchor that holds the ASPA;
@@ -348,7 +348,7 @@ The data comes from [Routinator](https://github.com/NLnetLabs/routinator), the R
 
 The chart of ASPAs over time, the changes and the quality checks read three more files, `history.json`, `events.json` and `visibility.json`, from `/api/v1/archive/`, a copy (made every ten minutes) of the `history` branch of the project, where a daily job adds one row and an hourly one the day's changes. The Atom feed of the changes, `/changes.atom`, comes from the same branch and is kept for ten minutes. The routes seen in BGP come from RIPEstat, in your browser, when you ask for them. The Incidents page is built once a day from the updates of one RIPE RIS collector (RIS Live) that a service on this host records.
 
-Most numbers behind the statistics page and the country of each AS are built once a day from public datasets: the delegation files of the five RIRs (the country and the registry of each AS number), the [CAIDA AS Relationships dataset](https://www.caida.org/catalog/datasets/as-relationships/) (the size of a network, the Tier-1 list and the exchange-point ASes), the list of the ASes that the RIPE RIS collectors see, the table dumps of 33 collectors of RIPE RIS and RouteViews, and the World Bank open data. The invalid announcements come from RIS Live every ten minutes, and the validators are compared every hour. The JSON, the badge and the feed of each AS are built every 15 minutes from the validator's list and the history files.
+Most numbers behind the Adoption page and the country of each AS are built once a day from public datasets: the delegation files of the five RIRs (the country and the registry of each AS number), the [CAIDA AS Relationships dataset](https://www.caida.org/catalog/datasets/as-relationships/) (the size of a network, the Tier-1 list and the exchange-point ASes), the list of the ASes that the RIPE RIS collectors see, the table dumps of 33 collectors of RIPE RIS and RouteViews, and the World Bank open data. The invalid announcements come from RIS Live every ten minutes, and the validators are compared every hour. The JSON, the badge and the feed of each AS are built every 15 minutes from the validator's list and the history files.
 
 The validator starts a new run ten minutes after the last one ends, a run takes a few minutes, and the web server keeps its answer for 2 minutes, so a new ASPA can take a little while to show up here. The *last validation* time in the header tells you how fresh the data is.
 
