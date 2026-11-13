@@ -10,9 +10,13 @@ An **ASPA** (Autonomous System Provider Authorization) is a signed object publis
 
 ASPA Explorer shows every ASPA that a Routinator validator currently considers valid. Nothing is edited or interpreted: the page reads the validator's output and presents it so you can search it and see the big picture.
 
-At the top of the page a line summarises the data: the number of ASPAs, the time of the last validation run (always in UTC) and the version of the validator that produced it.
+The menu has four areas, one page each, named after what you do there: **Look up** (an AS, an AS path, the routes of an AS in BGP), **Adoption** (the state of ASPA: the numbers and the charts first, the long tables under *Go deeper*), **Right now** (the invalid announcements as they happen, the valleys of the day, the validators compared and the RTR caches) and **Incidents**. Each area has a colour, which marks it in the menu, at the top of its pages and on its card in the home page, and is used for nothing else. The guide, the examples, the API and the status follow, and every page ends with the list of the pages. Under the title of each page one line says what the page is for.
 
-The home page has two sets of tabs. The first, **Look up an AS**, **Check an AS path** and **Routes seen in BGP**, holds the three tools, one at a time; the result appears under the tool. The second, **Overview**, **Recent changes**, **ASPA quality** holds the data. The tabs work with the arrow keys, Home and End. Every address keeps working: `#AS680` opens the lookup, `#path=…` the path check, `#routes=…` the routes, and `#overview`, `#changes` and `#quality` open the data tabs. The full list of ASPAs, which used to be a table here, is a download on the API page (an old `#all` link goes there).
+![The home page: the network of the visitor first, the search with the other tools next to it, the ASPAs validated today and the four areas of the site](uploads/89234fc624353c329afed697094f7322/home-light.jpg)
+
+The home page opens on the network you are on: whether the AS that announces your address has an ASPA, with a link to its page and, if it has none, to what it should publish. The lookup happens on the server of the site, and an address that no route covers gets no answer. Then come the search, which opens the page of an AS, with the links to the check of an AS path, to the routes of an AS in BGP and to the examples; the ASPAs validated today, with how many of the networks seen in BGP have one; and the four areas, each with a line on what is there.
+
+On the **Look up** page three tabs, **An AS**, **An AS path** and **Routes in BGP**, hold the three tools, one at a time; the result appears under the tool. The tabs work with the arrow keys, Home and End. Every address keeps working: `/#AS680` opens the page of the AS, `/#path=…` the path check, `/#routes=…` the routes, and `/#changes` and `/#quality` open their tabs on the Adoption page. The full list of ASPAs is a download on the API page (an old `#all` link goes there).
 
 ## Looking up an AS
 
@@ -34,7 +38,7 @@ An `AS0 · no transit providers` chip is not a link. It is the way an AS declare
 
 **Recent checks.** When you come back to an AS that you looked up before, a line at the top says what changed since then (providers added or dropped, an ASPA that appeared or went away, how many more or fewer ASPAs name it as a provider), and the list *Recent checks*, in the corner of the tools, shows the last twenty ASes and paths that you checked, each with what is different now. The list is kept in the local storage of your browser and nowhere else: nothing is sent to the site or to anybody, nobody else sees it, and *Clear the list* deletes it.
 
-![Looking up AS680 in the light theme, with Recent checks in the corner of the tools](uploads/fc674a39382e6186f44b427c6c0d52a7/lookup-light.jpg)
+![Looking up AS680 in the light theme: the answer first, then the tabs with its ASPA, its routes, its history, the registry and the alerts](uploads/ec58a9ba86206d6e9b9759e2d5f315bf/lookup-light.jpg)
 
 **A quick look at any AS.** A click on the name of an AS, in a table, a list of providers or a path, opens a small window with what the site knows about it: whether it publishes an ASPA and with which providers, how many ASPAs name it as a provider, whether the route collectors see it, the findings on its ASPA and its last change, with a link to its page. The names in the window open the next one. <kbd>Escape</kbd> closes it; a click with <kbd>Ctrl</kbd>, <kbd>Cmd</kbd> or <kbd>Shift</kbd> goes straight to the page of the AS, as before. The window asks this site for one small file (`/api/v1/as/<number>`) and nothing else.
 
@@ -54,7 +58,7 @@ An `AS0 · no transit providers` chip is not a link. It is the way an AS declare
 
 ### The charts, on the statistics page
 
-The charts are on the [statistics page](https://aspa.ping6.it/statistics.html), which the overview points to.
+The charts are on the [Adoption page](https://aspa.ping6.it/statistics.html). The links under its title go to its parts; who has an ASPA, by size of the network and by RIR, is in two tabs, and each box under *Go deeper* says the question it answers.
 
 | Chart | Meaning |
 |---|---|
@@ -69,7 +73,7 @@ Hover over a bar or column, or move the keyboard focus onto it, to see the exact
 
 The **Check an AS path** box applies the ASPA verification procedure to a path and shows why it passes or fails. It runs in your browser, on the ASPA objects listed on the page: nothing you type is sent anywhere.
 
-![Checking the AS path 3356 1299 680: the verdict and the hop-by-hop table](uploads/e4ec369183b6534f9591ebd88e4e852c/pathcheck-dark.jpg)
+![Checking the AS path 3356 1299 680: the verdict and the hop-by-hop table](uploads/1141a94f86e789fb71744831b00eb865/pathcheck-dark.jpg)
 
 Paste the path as your router shows it, with the **neighbour first and the origin last**, for example `3356 1299 680` (a leading `AS` is optional), and say where the route comes from:
 
@@ -217,6 +221,10 @@ The statistics page (<https://aspa.ping6.it/statistics.html>, formerly the adopt
 
 ![Networks with an ASPA over time for Italy, with the HTML to embed the chart in another page](uploads/5b9c7228ef461be166d532b2d28a7f3c/trends-dark.jpg)
 
+![The Right now page: one number for each of its four parts above the tabs, and the share of invalid announcements by hour with the value of the hour under the pointer](uploads/d95df0f8a53af6326a00b86ac0af6845/now-dark.jpg)
+
+The [Right now page](https://aspa.ping6.it/now.html) has four tabs. Above them there is one number for each part (the share of invalid announcements, the places of valley, how many ASPAs are the same in all the validators, how many RTR caches are connected), and pressing one opens its tab. On its line charts the pointer marks the nearest hour, and a small box says its value and its time.
+
 ![Valleys today](uploads/9fa39ccaea53b9619ace1eba23562125/leaks-dark.jpg)
 
 Under the title of the page, two small lines give the numbers of the project: how many networks have an ASPA and how many changes to ASPAs have been recorded since 12 October 2023; and, for the routes of today, how many were checked and from how many collectors and feeder networks, the shares of valid, unknown and invalid ones, the places of valley and the routes checked in all the days of the history. A *feeder* is a network that sends its routes to a collector; one that feeds several collectors counts once.
@@ -243,7 +251,7 @@ For each incident the AS paths that it kept are checked with the downstream proc
 
 The types are those of the taxonomy of our survey of Internet routing security (Servillo et al., *IEEE Communications Surveys & Tutorials*, vol. 28, 2026, Sec. III, doi:10.1109/COMST.2026.3714569): route manipulation (PRH, ASM), routing consistency (VOL, DEG), policy violation (RLK, POL) and session-based (ATR). The page explains them in full, each code in the table has a tooltip with what it stands for and what the detectors look for (on hover, on keyboard focus or with a tap), and a table says which of the 27 types the detectors observe and why the others are not. An ASPA judges the AS path: a wrong origin, flapping and mass withdrawals have little or no path and are not expected to be Invalid. The same numbers are in [JSON](https://aspa.ping6.it/api/v1/incidents.json).
 
-![The Incidents page: the tiles and the table of verdicts by type of incident, with the types of the survey under each class](uploads/eaa64b8258db8d4c7dce18b118dfef96/incidents-dark.jpg)
+![The Incidents page: the tiles and the table of verdicts by type of incident, with the types of the survey under each class](uploads/6925dbf03d44b451d78900be94eec7bc/incidents-dark.jpg)
 
 ![If more networks published an ASPA: the share of the incidents that would be Invalid against the share of the networks that publish, the networks with the most customers first or in random order](uploads/eccc1a911e70b6162f3ace384d27aca1/incidents-chart-dark.jpg)
 
@@ -327,7 +335,7 @@ Everything can be used from the keyboard: the lookup field, the tabs (with the a
 
 **Back to the top.** On a long page, once you have scrolled down a screen, a round button with an up arrow appears at the bottom right. It takes you back to the top and puts the keyboard focus there.
 
-**A quick look at any AS.** On the home page and the statistics page, a click on an AS number opens a small window with what the site knows about it: whether it publishes an ASPA and with which providers, how many ASPAs name it, whether the route collectors see it, the findings on its ASPA and its last change. Escape closes it; a click with <kbd>Ctrl</kbd>, <kbd>Cmd</kbd> or <kbd>Shift</kbd> goes straight to the page of the AS. The window asks this site for one small file (`/api/v1/as/<number>`) and nothing else.
+**A quick look at any AS.** On the Look up page and the Adoption page, a click on an AS number opens a small window with what the site knows about it: whether it publishes an ASPA and with which providers, how many ASPAs name it, whether the route collectors see it, the findings on its ASPA and its last change. Escape closes it; a click with <kbd>Ctrl</kbd>, <kbd>Cmd</kbd> or <kbd>Shift</kbd> goes straight to the page of the AS. The window asks this site for one small file (`/api/v1/as/<number>`) and nothing else.
 
 **The name of an AS.** Rest the pointer on an AS number, or reach it with the keyboard, and its name in the registry of its RIR shows as a tooltip. The name comes from RIPEstat: the page asks for it only for the ASes you look at, once in a visit, and this sends the AS number to RIPEstat. Thanks to Leo Vegoda of PeeringDB for suggesting it.
 
@@ -361,3 +369,4 @@ The first row shows the **release** you are using, the **commit** it was built f
 ## Contributing
 
 The code is on GitHub, <https://github.com/Antonio-Prado/aspa-explorer>: open an issue to report a problem or suggest something, or fork it and send a pull request. The GitHub copy is made from the private repository where the project is developed, so a pull request is read there and applied by hand, keeping you as the author; [CONTRIBUTING.md](https://github.com/Antonio-Prado/aspa-explorer/blob/main/CONTRIBUTING.md) says how. For a security problem write instead to the address in [SECURITY.md](https://github.com/Antonio-Prado/aspa-explorer/blob/main/SECURITY.md).
+
