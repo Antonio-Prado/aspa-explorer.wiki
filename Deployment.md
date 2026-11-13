@@ -229,13 +229,13 @@ If the site, or the validator, sits behind a reverse proxy or a CDN, three thing
 
 ## Releasing
 
-1. Update `CHANGELOG.md` and `site/version.json` (they must match; CI checks it) and the `?v=` parameter on the asset links in the HTML pages.
+1. Update `CHANGELOG.md`, `site/version.json`, `CITATION.cff` (version and date) and the version of `site/api/openapi.json` (they must match; CI checks it) and the `?v=` parameter on the asset links in the HTML pages.
 2. Commit and push to `main`; wait for the pipeline.
 3. Deploy the changed files and refresh `build.json`. If a script or a style changed, change its `?v=` too: a CDN in front of the site keeps assets by address and would keep serving the old file. Copy to the host the files that the builders and the notifier use.
 4. Tag `vX.Y.Z` and push the tag after the pipeline of `main` is green: the pipeline creates the releases in both GitLab projects and on GitHub, with the changelog entry as notes.
 
 ## Checks
-`make check` runs the same checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`, every page), the nginx configuration test (with a throwaway certificate, on unprivileged ports), the version consistency check, a security lint of the browser code (ESLint rules that forbid `innerHTML`, `eval` and similar) and the unit tests (`make test`): the ASPA path verification, the API and adoption builders, the evidence and traceroute readings, the checks of the status page and the notifier. The pipeline also scans the whole git history for secrets with gitleaks (`make secrets`) and runs the accessibility test (`make a11y`: axe-core and a check at 320 px on every page, in the light and the dark theme), which also runs on GitHub.
+`make check` runs the same checks as the CI pipeline: JavaScript syntax (`node --check`), HTML validation (`html-validate`, every page), the validation of the OpenAPI schema of the API (`make openapi`: Redocly on `site/api/openapi.json`, with the rules of `redocly.yaml`), the nginx configuration test (with a throwaway certificate, on unprivileged ports), the version consistency check, a security lint of the browser code (ESLint rules that forbid `innerHTML`, `eval` and similar) and the unit tests (`make test`): the ASPA path verification, the API and adoption builders, the evidence and traceroute readings, the checks of the status page and the notifier. The pipeline also scans the whole git history for secrets with gitleaks (`make secrets`) and runs the accessibility test (`make a11y`: axe-core and a check at 320 px on every page, in the light and the dark theme), which also runs on GitHub. The *Checks* workflow on GitHub runs the same checks, without the nginx test, on each push and pull request.
 
 ## Scheduled jobs
 
