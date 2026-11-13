@@ -105,7 +105,7 @@ Besides `leaks.json`, the same run writes `leaks-by-as.json` (the places of vall
 
 The history of the valleys can be filled in backwards: `node scripts/build-leaks.mjs OUT_FILE CACHE --day=YYYYMMDD` rebuilds one past day (the table dumps of 00:00 UTC of that day, the ASPAs as they were that day, replayed from `events.json` of the history branch, and today's relationships) and writes only the by-AS file and the history line of that day; `scripts/backfill-leaks.sh DAYS OUT_FILE [CACHE]` does it for each of the last days that has no file yet (`FORCE=1` builds again the days that already have one, after a change of the collectors). It takes about ten minutes a day and removes each dump after reading it. A download that the archive cuts is tried again (four attempts, with growing pauses) before the run fails.
 
-`scripts/build-validators.mjs` fetches the ASPAs from the validator and from the JSON exports of rpki-client and compares them; run it every hour:
+`scripts/build-validators.mjs` fetches the ASPAs from the validator, from the second validator of the site (Fort, `FORT_ASPA`: the URL or file of its `output.aspa`) and from the JSON exports of rpki-client and compares them; run it every hour:
 
 ```
 node scripts/build-validators.mjs /var/db/aspa-gen/validators.json
