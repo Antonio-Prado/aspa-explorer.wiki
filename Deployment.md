@@ -119,6 +119,16 @@ The **Incidents** page has its own small pipeline on the host. The service `aspa
 
 Copy `stream.py`, `incident.py`, `extra_detectors.py` (imported by `incident.py`) and `run-incidents.sh` to `/usr/local/libexec/aspa-data/` when they change, and `build-incidents.mjs` (with `build-leaks.mjs`, which it imports) and `rib-links.mjs` (with `mrt.mjs`) to the scripts directory of `aspa-gen`; restart `aspa_stream` after a change to `stream.py`. The data scripts are a corrected copy of the research scripts of the project (`data_scripts`), with the extensions of `extra_detectors.py`: keep the common part in step.
 
+**incident-rs in parallel.** `tools/incident-rs` is the same detector in Rust (see its README). While it is checked against `incident.py`, the nightly job runs it as its last step, on the same files and tables, and compares the incident files of the two: one line a file in `/var/db/aspa-data/work-rs/compared.txt`, and the files that are the same are deleted. It publishes nothing. To set it up: build it on the host (`pkg install rust`, then `cargo build --release --locked` in `tools/incident-rs`), copy the binary as `incident-rs` and `ref/compare_incidents.py` and `ref/export_state.py` next to `incident.py`, create `/var/db/aspa-data/work-rs` as the user of the job with links to `../work/` for `data`, `roas`, `delegations`, `links` and `20260901.as-rel.txt.bz2`, and bring the state of `incident.py` over once, while the job is not running:
+
+```
+cd /var/db/aspa-data/work-rs
+python3.12 /usr/local/libexec/aspa-data/export_state.py --code /usr/local/libexec/aspa-data ../work/active_state.pkl state.jsonl
+/usr/local/libexec/aspa-data/incident-rs import-state state.jsonl && rm state.jsonl
+```
+
+Without the binary, or without `work-rs/active_state.rs.bin`, the step does nothing.
+
 ## The copy of the history
 
 The pages read the history of the ASPAs (`history.json`, `events.json`, `visibility.json`) from `/api/v1/archive/`, not from GitLab, which is not reachable from the Internet. `scripts/fetch-archive.mjs` copies the three files from the `history` branch every ten minutes (cron, as an unprivileged user, into `/var/db/aspa-gen/archive` in the example) and nginx serves them (`location ~ ^/api/v1/archive/...`).
