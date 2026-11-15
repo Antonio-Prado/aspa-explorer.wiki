@@ -83,7 +83,11 @@ Paste the path as your router shows it, with the **neighbour first and the origi
 **A customer or a peer (upstream check)**
 : The route was received from a customer or a peer. Every hop, from the origin to the neighbour, must be a customer-to-provider hop.
 
-For each pair of adjacent ASes, the *Up-ramp check* column shows whether the ASPA of the AS nearer the origin lists the other as a provider, and, for a route from a provider, the *Down-ramp check* column whether the ASPA of the AS nearer the neighbour lists the other: *lists* (✓), *does not list* (✗) or *has no ASPA* (?). A line under the table gives the length of each ramp: how many ASes are certain and how many are possible at most. An AS whose ASPA contains only `AS0` declares that it has no transit providers.
+For each pair of adjacent ASes, the *Up-ramp check* column shows whether the ASPA of the AS nearer the origin lists the other as a provider, and the *Down-ramp check* column whether the ASPA of the AS nearer the neighbour lists the other: *lists* (✓), *does not list* (✗) or *has no ASPA* (?). Both columns are always there: the upstream check reads the first only, and a line under the verdict says what the check of the other direction would make of the same path. A line under the table gives the length of each ramp: how many ASes are certain and how many are possible at most.
+
+An AS whose ASPA contains only `AS0` declares that it has no transit providers, as a network without transit does. The procedure treats it like any other ASPA, one with an empty list: every hop that would climb from that AS is refused (*declares no provider*), so the AS can only be the top of a path. A route from a provider may still have its one lateral hop there, from that AS to a peer.
+
+When the two ramps do not meet, the page names the ASes left between them and the two ASes whose ASPAs close them in, and gives the two readings: a route leak (with one AS in the middle, that AS passed on a route between two networks that both say it is not their provider), or an ASPA that misses a real provider, with the verdict that the path would have if the provider were added. An AS that declares no provider cannot be missing one.
 
 | Verdict | Meaning |
 |---|---|
