@@ -103,7 +103,7 @@ Every route gets the verdict of the downstream procedure (`classify`, the same a
 
 Besides `leaks.json`, the same run writes `leaks-by-as.json` (the places of valley that involve each AS, seen by at least three feeders), `leaks-history.json` (one row of totals a day) and `leaks-days/YYYYMMDD.json` (the by-AS file of each of the last 60 days); nginx serves them as `/api/v1/leaks-by-as.json`, `/api/v1/leaks-history.json` and `/api/v1/leaks-by-as/YYYYMMDD.json` (see `deploy/nginx/aspa.conf`).
 
-The history of the valleys can be filled in backwards: `node scripts/build-leaks.mjs OUT_FILE CACHE --day=YYYYMMDD` rebuilds one past day (the table dumps of 00:00 UTC of that day, the ASPAs as they were that day, replayed from `events.json` of the history branch, and today's relationships) and writes only the by-AS file and the history line of that day; `scripts/backfill-leaks.sh DAYS OUT_FILE [CACHE]` does it for each of the last days that has no file yet (`FORCE=1` builds again the days that already have one, after a change of the collectors). It takes about ten minutes a day and removes each dump after reading it. A download that the archive cuts is tried again (four attempts, with growing pauses) before the run fails.
+The history of the valleys can be filled in backwards: `node scripts/build-leaks.mjs OUT_FILE CACHE --day=YYYYMMDD` rebuilds one past day (the table dumps of 00:00 UTC of that day, the ASPAs as they were that day, replayed from `events.json` of the history branch, and today's relationships) and writes only the by-AS file and the history line of that day; `scripts/backfill-leaks.sh DAYS OUT_FILE [CACHE]` does it for each of the last days that has no file yet (`FORCE=1` builds again the days that already have one, after a change of the collectors). It takes about ten minutes a day and removes each dump after reading it. A download that the archive cuts, or a dump that does not decompress to its end, is tried again (four attempts, with growing pauses) before the run fails.
 
 `scripts/build-validators.mjs` fetches the ASPAs from the validator, from the second validator of the site (Fort, `FORT_ASPA`: the URL or file of its `output.aspa`), from a second Routinator when there is one (`SECOND_ROUTINATOR`, its address, and `SECOND_ROUTINATOR_NAME`, how the page calls it: its `/jsonext` and `/api/v1/status` are read once each for a run, and a failure leaves it out) and from the JSON exports of rpki-client and compares them; run it every hour:
 
@@ -119,15 +119,17 @@ The **Incidents** page has its own small pipeline on the host. The service `aspa
 
 Copy `stream.py`, `incident.py`, `extra_detectors.py` (imported by `incident.py`) and `run-incidents.sh` to `/usr/local/libexec/aspa-data/` when they change, and `build-incidents.mjs` (with `build-leaks.mjs`, which it imports) and `rib-links.mjs` (with `mrt.mjs`) to the scripts directory of `aspa-gen`; restart `aspa_stream` after a change to `stream.py`. The data scripts are a corrected copy of the research scripts of the project (`data_scripts`), with the extensions of `extra_detectors.py`: keep the common part in step.
 
-**incident-rs in parallel.** `tools/incident-rs` is the same detector in Rust (see its README). While it is checked against `incident.py`, the nightly job runs it as its last step, on the same files and tables, and compares the incident files of the two: one line a file in `/var/db/aspa-data/work-rs/compared.txt`, and the files that are the same are deleted. It publishes nothing. To set it up: build it on the host (`pkg install rust`, then `cargo build --release --locked` in `tools/incident-rs`), copy the binary as `incident-rs` and `ref/compare_incidents.py` and `ref/export_state.py` next to `incident.py`, create `/var/db/aspa-data/work-rs` as the user of the job with links to `../work/` for `data`, `roas`, `delegations`, `links` and `20260901.as-rel.txt.bz2`, and bring the state of `incident.py` over once, while the job is not running:
+**incident-rs.** `tools/incident-rs` is the same detector in Rust (see its README), some ten times faster in half the memory, and it is the one that finds the incidents: step 3 of the job runs `incident-rs run` in `/var/db/aspa-data/work` when the binary is there and `work/` has its state (`active_state.rs.bin`), `incident.py` otherwise. To set it up: build it on the host (`pkg install rust`, then `cargo build --release --locked` in `tools/incident-rs`), copy the binary as `incident-rs` and `ref/compare_incidents.py` and `ref/export_state.py` next to `incident.py`, and bring the state of `incident.py` over once, while the job is not running:
 
 ```
-cd /var/db/aspa-data/work-rs
-python3.12 /usr/local/libexec/aspa-data/export_state.py --code /usr/local/libexec/aspa-data ../work/active_state.pkl state.jsonl
+cd /var/db/aspa-data/work
+python3.12 /usr/local/libexec/aspa-data/export_state.py --code /usr/local/libexec/aspa-data active_state.pkl state.jsonl
 /usr/local/libexec/aspa-data/incident-rs import-state state.jsonl && rm state.jsonl
 ```
 
-Without the binary, or without `work-rs/active_state.rs.bin`, the step does nothing.
+While the two are compared, `incident.py` runs as the last step of the job in `/var/db/aspa-data/work-py` (its state there, links to `../work/` for `data`, `roas`, `delegations`, `links` and `20260901.as-rel.txt.bz2`): each incident file it writes is compared with the published one, one line a file in `work-py/compared.txt`, and the files that are the same are deleted. It publishes nothing; without `work-py/active_state.pkl` the step does nothing.
+
+The backfill (`tools/backfill/backfill.py`) uses `code/incident-rs` in the same way when it is there, and brings over the state of a block that `incident.py` began. Its workers run on several hosts, one working directory for each collector of RIPE RIS (`--collector`); a host without Node.js reads the table with `rib_links.py`, and a day is not begun with less than `BACKFILL_MIN_FREE_MB` (1200) of free space.
 
 ## The copy of the history
 
