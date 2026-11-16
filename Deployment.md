@@ -127,8 +127,6 @@ python3.12 /usr/local/libexec/aspa-data/export_state.py --code /usr/local/libexe
 /usr/local/libexec/aspa-data/incident-rs import-state state.jsonl && rm state.jsonl
 ```
 
-While the two are compared, `incident.py` runs as the last step of the job in `/var/db/aspa-data/work-py` (its state there, links to `../work/` for `data`, `roas`, `delegations`, `links` and `20260901.as-rel.txt.bz2`): each incident file it writes is compared with the published one, one line a file in `work-py/compared.txt`, and the files that are the same are deleted. It publishes nothing; without `work-py/active_state.pkl` the step does nothing.
-
 The backfill (`tools/backfill/backfill.py`) uses `code/incident-rs` in the same way when it is there, and brings over the state of a block that `incident.py` began. Its workers run on several hosts, one working directory for each collector of RIPE RIS (`--collector`); a host without Node.js reads the table with `rib_links.py`, and a day is not begun with less than `BACKFILL_MIN_FREE_MB` (1200) of free space.
 
 ## The copy of the history
