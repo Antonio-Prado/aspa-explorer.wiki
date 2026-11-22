@@ -23,6 +23,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 **Look up and check**
 
 - Look up any AS: its own ASPA, every ASPA that names it as a provider, its history and the quality findings; every AS has a page of its own.
+- See whether the other side of an ASPA agrees: for each provider that an ASPA names, what that provider declares in the routing registry, what CAIDA infers and the exchange points where both networks are.
 - Check an AS path against the ASPA verification procedure, hop by hop, with the reason for a Valid, Unknown or Invalid verdict.
 - Check the routes that the RIPE RIS collectors see for a prefix or an AS: the prefixes against the ROAs, the AS paths against the ASPAs, the valleys that the ASPAs prove, with a *why?* that reads the registry and says whether it is probably a gap in an ASPA, which neighbours look like providers of the origin (read against its IRR object and CAIDA), and the tromboning, measured with traceroutes from probes of Globalping and RIPE Atlas in its country.
 - Write your own ASPA with the examples page and its checker.
@@ -36,7 +37,7 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 - A home page that opens on the network of the visitor (whether it has an ASPA); an Adoption page with the charts of the ASPAs (over time, by RIR, providers per ASPA, most-named providers) and the adoption by size of the network, RIR and country, with the largest transit networks without an ASPA.
 - ASPA quality: checks that point at likely mistakes in the ASPAs (contradictions, private AS numbers, mutual providers, providers no collector sees, expiring objects).
-- The valleys of the day in the routes of 33 collectors, the invalid announcements as they happen, five validators compared, the validator as a router sees it (an independent RTR client follows the Routinator and the Fort of the site and seven caches run by others, with an anomaly detector on the syncs and each cache set next to the others), and an Incidents page that puts the ASPAs next to the routing incidents of one collector.
+- The valleys of the day in the routes of 33 collectors, the invalid announcements as they happen, five validators compared, the validator as a router sees it (an independent RTR client follows the Routinator and the Fort of the site and eleven caches run by others, with an anomaly detector on the syncs and each cache set next to the others), and an Incidents page that puts the ASPAs next to the routing incidents of one collector.
 - A status page, and a dot in the menu, with the freshness of each piece of data.
 - The whole list of ASPAs as a CSV or JSON download, for one RIR or all, and a public JSON API with an OpenAPI description.
 
