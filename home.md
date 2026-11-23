@@ -10,6 +10,8 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 ![Looking up AS680: the answer first, then the tabs](uploads/ec58a9ba86206d6e9b9759e2d5f315bf/lookup-light.jpg)
 
+**No guarantee.** Everything this site gives, its pages, its API, the alerts and the messages by mail or webhook, is offered as it is, on a best-effort basis and with no guarantee of any kind. The data can be late, incomplete or wrong, and a message can be late or never arrive. Nothing here should be the only ground for a decision on a network: whoever uses it is expected to check the data on their own.
+
 ## In this wiki
 
 | Page | What it covers |
