@@ -6,9 +6,9 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 
 **Live site:** <https://aspa.ping6.it/> · **In-app guide:** <https://aspa.ping6.it/guide.html> · **API:** <https://aspa.ping6.it/api.html> · **Statistics:** <https://aspa.ping6.it/statistics.html> · **Status:** <https://aspa.ping6.it/status.html> · **Incidents:** <https://aspa.ping6.it/incidents.html> · **Examples:** <https://aspa.ping6.it/examples.html> · **False positives:** <https://aspa.ping6.it/false-positives.html> · **Validator:** <https://rpki.ping6.it/> · **Privacy:** <https://www.unipd.it/en/privacy>
 
-![The home page: the network of the visitor first, then the search and the four areas of the site](uploads/89234fc624353c329afed697094f7322/home-light.jpg)
+![The home page: the network of the visitor first, then the search and the four areas of the site](uploads/6b2f617dad9201d7798a516dde500f0c/home-light.jpg)
 
-![Looking up AS680: the answer first, then the tabs](uploads/ec58a9ba86206d6e9b9759e2d5f315bf/lookup-light.jpg)
+![Looking up AS680: the answer first, then the tabs](uploads/455d94d2d595bd042f7b445c8cdb969d/lookup-light.jpg)
 
 **No guarantee.** Everything this site gives, its pages, its API, the alerts and the messages by mail or webhook, is offered as it is, on a best-effort basis and with no guarantee of any kind. The data can be late, incomplete or wrong, and a message can be late or never arrive. Nothing here should be the only ground for a decision on a network: whoever uses it is expected to check the data on their own.
 
@@ -48,27 +48,27 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 - English interface and guide, light and dark themes, keyboard operable (tabs included).
 - Plain code: a static page with no build step, small Node.js services with no npm packages and a small Python recorder for the Incidents page; no cookies.
 
-![The Adoption page in the dark theme: ASPAs over time, stacked by RIR](uploads/abce07fd1874c7bfff88d0b0c7287d4c/statistics-dark.jpg)
+![The Adoption page in the dark theme: ASPAs over time, stacked by RIR](uploads/30bc8aceb74315fb74a3357a50648eb3/statistics-dark.jpg)
 
-![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/1141a94f86e789fb71744831b00eb865/pathcheck-dark.jpg)
+![Checking the AS path 3356 1299 680 against the ASPA verification procedure](uploads/ebcb7a4f99f43536f8390e07f8a0d96c/pathcheck-dark.jpg)
 
-![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/afe703d9e6b6a14b5a420a127979436f/routes-dark.jpg)
+![The routes seen in BGP for AS3333: its prefixes checked against the ROAs, then the AS paths checked against the ASPAs](uploads/d55a313ba1b2ae386e1dcc7d3f605f72/routes-dark.jpg)
 
-![The ASPA quality section: errors, warnings and notes](uploads/8d0a30db0934fc7c1b793937aacef80a/quality-dark.jpg)
+![The ASPA quality section: errors, warnings and notes](uploads/383cdd34191d551c4c01c94c64486c95/quality-dark.jpg)
 
-![Adoption: the largest transit networks without an ASPA](uploads/3bae9430a6756b0bf8de487ac27e8999/adoption-dark.jpg)
+![Adoption: the largest transit networks without an ASPA](uploads/e0120967cb6a9ce8bc13a4a4753a80f5/adoption-dark.jpg)
 
-![The neighbours of AS41327, read against its IRR object and CAIDA](uploads/760a33b5a4a14ff92501a0b27317b8ae/neighbours-dark.jpg)
+![The neighbours of AS41327, read against its IRR object and CAIDA](uploads/d468edd6a3a2fa14e8feb9eb6e578951/neighbours-dark.jpg)
 
-![Share and follow: page, feed and JSON of an AS, and the notification form](uploads/2b5ebb2fc611eb2e0d7a3fb7f5fc7fba/share-light.jpg)
+![Share and follow: page, feed and JSON of an AS, and the notification form](uploads/c788e7bc671ea40e7c2399d233500bcb/share-light.jpg)
 
-![The routing registry of AS41327: the IRR object, CAIDA and the ASPA side by side](uploads/c28f3e07cdd2db3fec6340775d1d717b/irr-dark.jpg)
+![The routing registry of AS41327: the IRR object, CAIDA and the ASPA side by side](uploads/aac2742cacfa61dc362b19446e92af75/irr-dark.jpg)
 
-![Check many paths at once: the verdict and the reason for each path](uploads/080ce69e75af79df04405548c14124e6/bulk-dark.jpg)
+![Check many paths at once: the verdict and the reason for each path](uploads/aecbf2473d7e246c48aa49d28e9ae7c1/bulk-dark.jpg)
 
-![The status page: availability by month and alerts](uploads/43c19a7ab900cbe7e86f55dd2d6d327a/status-months-light.jpg)
+![The status page: availability by month](uploads/f86a48ee622a3265e1723d9a9775c287/status-months-light.jpg)
 
-![The Incidents page: the verdicts of the ASPAs on the routing incidents of one collector, by type](uploads/6925dbf03d44b451d78900be94eec7bc/incidents-dark.jpg)
+![The Incidents page: the verdicts of the ASPAs on the routing incidents of one collector, by type](uploads/88f2d09073f9c4ced65a651756cf63ad/incidents-dark.jpg)
 
 ## Project links
 
