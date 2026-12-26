@@ -2,7 +2,6 @@
 
 This page follows the guide that ships with the page at <https://aspa.ping6.it/guide.html>, with screenshots. The in-app guide is the reference and may be newer.
 
-[[_TOC_]]
 
 ## What you are looking at
 

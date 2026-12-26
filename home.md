@@ -1,4 +1,4 @@
-![ASPA Explorer](uploads/e607b72f77db416f7821d2b75f00f315/logo.svg){height=80}
+<img src="uploads/e607b72f77db416f7821d2b75f00f315/logo.svg" alt="ASPA Explorer" height="80">
 
 # ASPA Explorer
 
@@ -76,13 +76,13 @@ Explore, check and follow the validated **ASPA** (Autonomous System Provider Aut
 - Releases: <a href="https://github.com/Antonio-Prado/aspa-explorer/releases" target="_blank" rel="noopener">https://github.com/Antonio-Prado/aspa-explorer/releases</a>
 - License: MIT
 
-[![DEI, Department of Information Engineering, University of Padova](uploads/2640d338465210ce5d9c45a4f8832dbb/dei-logo.png){height=40}](https://www.dei.unipd.it)
+[<img src="uploads/2640d338465210ce5d9c45a4f8832dbb/dei-logo.png" alt="DEI, Department of Information Engineering, University of Padova" height="40">](https://www.dei.unipd.it)
 &nbsp;&nbsp;&nbsp;
-[![FreeBSD](uploads/8f2cf85bfb7edd843cc6ab880dae3ba2/freebsd-logo.png){height=40}](https://www.freebsd.org)
+[<img src="uploads/8f2cf85bfb7edd843cc6ab880dae3ba2/freebsd-logo.png" alt="FreeBSD" height="40">](https://www.freebsd.org)
 &nbsp;&nbsp;&nbsp;
-[![Routinator, by NLnet Labs](uploads/5a4838cc4617f55fa728cd3dd1c72bd5/routinator-avatar.png){height=40}](https://nlnetlabs.nl/projects/routinator/)
+[<img src="uploads/5a4838cc4617f55fa728cd3dd1c72bd5/routinator-avatar.png" alt="Routinator, by NLnet Labs" height="40">](https://nlnetlabs.nl/projects/routinator/)
 &nbsp;&nbsp;&nbsp;
-[![vi, the text editor](uploads/ce7507040df04d85e491daf229a9c5c2/vi-logo.svg){height=32}](https://en.wikipedia.org/wiki/Vi_%28text_editor%29)
+[<img src="uploads/ce7507040df04d85e491daf229a9c5c2/vi-logo.svg" alt="vi, the text editor" height="32">](https://en.wikipedia.org/wiki/Vi_%28text_editor%29)
 &nbsp;&nbsp;&nbsp;
 ❤️
 
